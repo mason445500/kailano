@@ -183,5 +183,5 @@ export const loreSites=[
 export function nextLore(r){return loreSites.find(q=>!(r.lore||[]).includes(q.id))}
 export function weatherFor(day,cycle,night){const n=(day*13+Math.floor((night?180-cycle:480-cycle)/95))%7;return n===2?'Rain':n===4?'Fog':n===5?'Storm':'Clear'}
 Object.assign(recipes,{explorerPack:{name:'Explorer backpack',category:'Supplies',icon:'chest',cost:{cloth:6,rope:4,planks:3},flag:'explorerPack',station:'stoneTable',desc:'Adds 18 inventory stacks to your personal backpack.'},fishingRod:{name:'Island fishing kit',category:'Tools',icon:'hammer',cost:{wood:4,rope:2},flag:'fishingRod',station:'woodTable',desc:'Collect in-game fish food at the harbor.'}});
-export const fishingSpot={x:9,z:78};
+export const fishingSpot={x:4,z:74};
 pieces.sharedChest={name:'Crew supply chest',category:'Furniture',icon:'chest',cost:{planks:8,metal:2},desc:'Shared storage for everyone in your crew.'};furnishings.push('sharedChest');
