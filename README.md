@@ -1,6 +1,6 @@
 # KAILANO
 
-Original browser-based third-person island adventure. Early prototype 0.2.
+Original browser-based third-person island adventure. Early prototype 0.3 (Depth Update).
 
 ## Run
 Use Node 20 or newer. Run npm install, npm run check, then npm start. Open http://localhost:3000.
@@ -13,3 +13,5 @@ Create a Survival room or Battle chest-rush prototype room. Friends enter the si
 
 ## Scope
 Survival currently supports shared resource gathering, XP and wall placement. Battle is a timed competitive chest-collection prototype, not the full combat or team mode. No persistent saves, boats, ocean unlocks, advanced crafting, mobile controls, or full collision/physics yet. Rooms reset when empty or the server restarts. The island uses original procedural hills, coastal villages, ruins, palms, rocky outcrops and animated water. Chests are placed in huts, ruins and behind rocks. The character locker supports six outfits, five skin tones, five hair colors, four headwear options and three backpack options, saved locally and shared with room players. Runtime/browser playtesting remains necessary.
+
+Version 0.3 adds layered ridges, flattened village sites, dirt trails, terrain grain, directional lighting, atmospheric distance fog, distant islands, a lookout landmark, named regions and terrain-aware camera shortening. Procedural art remains a prototype; browser testing is still required.

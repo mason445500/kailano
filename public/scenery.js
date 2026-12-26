@@ -1,6 +1,6 @@
 
 import * as T from '/three/three.module.js';
-import {height,huts,ruins,rocks,nodes,random,blocked} from './world.js';
+import {height,huts,ruins,rocks,nodes,random,blocked,trailDistance} from './world.js';
 const rng=random(877), dummy=new T.Object3D();
 const palette=new Map();
 const box=new T.BoxGeometry(1,1,1),rock=new T.IcosahedronGeometry(1,0),trunk=new T.CylinderGeometry(.72,1,1,7),ball=new T.IcosahedronGeometry(1,1),leaf=new T.BufferGeometry();
@@ -25,12 +25,12 @@ export function decorate(scene){
  for(const r of ruins){let x=r.x,z=r.z,y=ground(x,z);put(box,0x9a9b86,x,y+.14,z,6.6,.28,6.6);for(let j=0;j<4;j++){for(const dx of [-3,3])put(box,j%2?0x8e9381:0xa6a792,x+dx,y+.4+j*.7,z, .85,.68,5.9);put(box,0xa6a792,x,y+.4+j*.7,z-3,5.8,.68,.8)}for(const dx of [-2.8,2.8])put(box,0x6f7969,x+dx,y+3.1,z+2.7,.9,1.2,.9);put(box,0xb0ad92,x,y+3.45,z-2.9,6.9,.36,1.2)}
  for(const r of rocks){let y=ground(r.x,r.z);put(rock,0x7b8589,r.x,y+1.9,r.z,3.0,4.4,3.1,.2,rng()*6,.2);put(rock,0x9aa3a1,r.x-2,y+.85,r.z+1.2,1.8,2,1.6,0,2,.3);put(rock,0x666f72,r.x+.8,y+.65,r.z+2.2,1.8,1.6,1.5,.4,0,0)}
  // Instanced palms, ferns, beach grass and cliff scatter.
- for(let i=0;i<470;i++){let a=rng()*6.283,r=18+Math.sqrt(rng())*69,x=Math.cos(a)*r,z=Math.sin(a)*r,y=ground(x,z);if(y<.4||blocked(x,z)||huts.some(h=>Math.hypot(x-h.x,z-h.z)<6)||ruins.some(h=>Math.hypot(x-h.x,z-h.z)<5)||nodes.some(n=>Math.hypot(x-n.x,z-n.z)<1.6)||Math.hypot(x,z-12)<7)continue;
+ for(let i=0;i<660;i++){let a=rng()*6.283,r=18+Math.sqrt(rng())*69,x=Math.cos(a)*r,z=Math.sin(a)*r,y=ground(x,z);if(y<.4||trailDistance(x,z)<2.4||blocked(x,z)||huts.some(h=>Math.hypot(x-h.x,z-h.z)<6)||ruins.some(h=>Math.hypot(x-h.x,z-h.z)<5)||nodes.some(n=>Math.hypot(x-n.x,z-n.z)<1.6)||Math.hypot(x,z-12)<7)continue;
  if(i%5===0){let h=4+rng()*4;put(trunk,0x99704b,x,y+h/2,z,.24,h,.24,0,0,.12);for(let j=0;j<7;j++){let a=j*6.283/7+rng()*.2;put(leaf,j%2?0x287c46:0x4eac4e,x-h*.055,y+h,z,1.7,1.4,2.1,-.17,a,0)}for(let j=0;j<3;j++)put(ball,0x695333,x-.3+Math.cos(j*2)*.25,y+h-.45,z+Math.sin(j*2)*.25,.19,.21,.19)}
  else if(i%5===1){put(rock,i%2?0x9a9f94:0x757f83,x,y+.45,z,.7+rng(),.65+rng(),.8,.2,rng()*6,.15)}
  else{let scale=.55+rng()*.7;for(let j=0;j<5;j++)put(leaf,j%2?0x3b8748:0x7dae47,x,y+.07,z,scale*.6,scale*.6,scale,0,j*1.26,0,false)}
  }
- for(let i=0;i<900;i++){let a=rng()*6.28,r=Math.sqrt(rng())*84,x=Math.cos(a)*r,z=Math.sin(a)*r,y=ground(x,z);if(y<1.1||blocked(x,z)||huts.some(h=>Math.hypot(x-h.x,z-h.z)<4))continue;let s=.14+rng()*.34;put(leaf,i%3?0x6f9e40:0x92b952,x,y+.02,z,s,s,s,.4,rng()*6.28,0,false);if(i%17===0)put(ball,0xf3d96e,x,y+.25,z,.09,.09,.09,0,0,0,false)}
+ for(let i=0;i<1450;i++){let a=rng()*6.28,r=Math.sqrt(rng())*84,x=Math.cos(a)*r,z=Math.sin(a)*r,y=ground(x,z);if(y<1.1||trailDistance(x,z)<1.7||blocked(x,z)||huts.some(h=>Math.hypot(x-h.x,z-h.z)<4))continue;let s=.14+rng()*.34;put(leaf,i%3?0x6f9e40:0x92b952,x,y+.02,z,s,s,s,.4,rng()*6.28,0,false);if(i%17===0)put(ball,0xf3d96e,x,y+.25,z,.09,.09,.09,0,0,0,false)}
  // Harbor details and fishing boats.
  for(let i=0;i<17;i++){let z=78+i*.85;put(box,boards,9,.75,z,4,.24,.79);if(i%4===0)for(let x of [7.2,10.8]){put(trunk,wood,x,-.35,z,.19,2.8,.19);put(box,wood,x,1.25,z,.22,.8,.22)}}
  for(let i=0;i<3;i++){let x=15+i*4.5,z=91+i*2;put(rock,0x976037,x,.05,z,1.35,.5,2.5,0,.18,0);put(box,0xd2a574,x,.37,z,1.1,.1,2.4);put(box,wood,x,.8,z,.13,1.1,.13);put(box,0xe5d6af,x+.45,1.25,z,.92,.9,.06,0,.12,.2)}

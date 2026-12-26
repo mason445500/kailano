@@ -7,7 +7,7 @@ import {nodes,chests,spawn,height,normalizeLook} from './public/world.js';
 const app=express(), server=createServer(app), io=new Server(server,{maxHttpBufferSize:16384});
 app.disable('x-powered-by');
 app.use('/three',express.static('node_modules/three/build'));
-app.use(express.static('public'));
+app.use(express.static('public',{maxAge:0,etag:true,setHeaders(res){res.setHeader('Cache-Control','no-cache')}}));
 app.get('/health',(_,res)=>res.json({ok:true}));
 const rooms=new Map();
 const palette=[0x27c8bc,0xf3ad40,0xe97566,0x7d9df4,0x9c79cc,0x89ce5e];

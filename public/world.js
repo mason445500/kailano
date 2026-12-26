@@ -1,17 +1,23 @@
 
 export const radius=100;
-export function height(x,z){
+function rawHeight(x,z){
  const a=Math.atan2(z,x), r=Math.hypot(x,z), edge=94+5*Math.sin(a*3)+4*Math.cos(a*5)+2*Math.sin(a*8);
  const coast=Math.max(0,Math.min(1,(edge-r)/24));
  const hill=(cx,cz,h,w)=>h*Math.exp(-((x-cx)**2+(z-cz)**2)/w);
- return -2.1+coast*(4.7+1.2*Math.sin(x*.07)*Math.cos(z*.08)+hill(-31,-32,17,620)+hill(35,-37,12,460)+hill(-39,35,8,500)+hill(3,-48,5,350));
+ const terrain=4.8+1.55*Math.sin(x*.075)*Math.cos(z*.09)+hill(-34,-35,24,540)+hill(36,-38,19,410)+hill(-39,35,12,460)+hill(3,-51,7,320)+hill(56,6,6,260);
+ const ravine=3.1*Math.exp(-((x-(5+10*Math.sin(z*.045)))**2)/42)*Math.exp(-((z+12)**2)/1100);
+ return -2.1+coast*(terrain-ravine+.75*Math.sin(x*.21+z*.1)*Math.sin(z*.16));
 }
 export function random(seed=141){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
 export const huts=[{x:31,z:13,c:0xdca36d},{x:45,z:19,c:0xe3bd84},{x:30,z:28,c:0x82a9a0},{x:-25,z:20,c:0xc6a475},{x:12,z:66,c:0xcfaa79},{x:22,z:69,c:0xbda47e},{x:-41,z:-19,c:0x9f9a77},{x:44,z:-24,c:0xd8a16c}];
 export const ruins=[{x:-19,z:-47},{x:11,z:-30},{x:-53,z:23},{x:48,z:41}];
+export function height(x,z){let y=rawHeight(x,z);for(const h of huts){const d=Math.max(Math.abs(x-h.x),Math.abs(z-h.z));if(d<8){const t=Math.max(0,Math.min(1,(8-d)/3.8));y+=(rawHeight(h.x,h.z)-y)*t*t*(3-2*t)}}for(const h of ruins){const d=Math.max(Math.abs(x-h.x),Math.abs(z-h.z));if(d<7){const t=Math.max(0,Math.min(1,(7-d)/3.3));y+=(rawHeight(h.x,h.z)-y)*t*t*(3-2*t)}}return y}
+export const trails=[[{x:0,z:12},{x:12,z:17},{x:24,z:16},{x:31,z:17},{x:43,z:22},{x:46,z:37},{x:28,z:55},{x:15,z:65}],[{x:0,z:12},{x:-12,z:14},{x:-25,z:23},{x:-41,z:26},{x:-53,z:27}],[{x:0,z:12},{x:3,z:-1},{x:8,z:-17},{x:12,z:-25},{x:14,z:-38},{x:1,z:-48},{x:-18,z:-43}],[{x:12,z:-25},{x:25,z:-19},{x:39,z:-19},{x:44,z:-20}]];
+export function trailDistance(x,z){let d=1e4;for(const path of trails)for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)));d=Math.min(d,Math.hypot(x-a.x-t*dx,z-a.z-t*dz))}return d}
+export const regions=[{name:'Coconut Cove',x:17,z:65},{name:'Sunset Village',x:35,z:20},{name:'Fernwood Jungle',x:-28,z:20},{name:'Cloudpeak Ridge',x:-34,z:-35},{name:'Old Temple',x:11,z:-30},{name:'Emerald Highlands',x:36,z:-38},{name:'Coral Strand',x:53,z:47},{name:'Tidewater Valley',x:0,z:12}];
 export const rocks=[{x:-12,z:-23},{x:21,z:-12},{x:-48,z:-39},{x:57,z:-13},{x:-31,z:46},{x:54,z:50},{x:3,z:-67},{x:-64,z:3}];
 export function blocked(x,z){return huts.some(h=>Math.abs(x-h.x)<3.5&&Math.abs(z-h.z)<3.2&&(Math.abs(x-h.x)>2.4||z<h.z-2.05||z>h.z+2.05&&Math.abs(x-h.x)>1.1))||rocks.some(r=>Math.hypot(x-r.x,z-r.z)<2.25)||ruins.some(r=>Math.abs(x-r.x)<3.5&&Math.abs(z-r.z)<3.5&&(Math.abs(x-r.x)>2.45||z<r.z-2.45))}
-const rng=random(), clear=(x,z)=>!huts.some(h=>Math.hypot(x-h.x,z-h.z)<8)&&!ruins.some(h=>Math.hypot(x-h.x,z-h.z)<5)&&!rocks.some(h=>Math.hypot(x-h.x,z-h.z)<5)&&Math.hypot(x,z-12)>8;
+const rng=random(), clear=(x,z)=>!huts.some(h=>Math.hypot(x-h.x,z-h.z)<8)&&!ruins.some(h=>Math.hypot(x-h.x,z-h.z)<5)&&!rocks.some(h=>Math.hypot(x-h.x,z-h.z)<5)&&Math.hypot(x,z-12)>8&&trailDistance(x,z)>2.6;
 export const nodes=[];
 for(let i=0;i<190;i++){let a=rng()*Math.PI*2,r=12+Math.sqrt(rng())*68,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!clear(x,z)||height(x,z)<.75)continue;nodes.push({id:'n'+i,type:i%5===0?'stone':i%7===0?'food':'wood',x,z});}
 export const chests=[...huts.map(h=>({x:h.x-1.65,z:h.z-1.3})),...ruins.map(r=>({x:r.x+1.2,z:r.z-1.6})),...rocks.map(r=>({x:r.x+3.2,z:r.z-1.8}))].map((n,i)=>({...n,id:'c'+i,type:'chest'}));

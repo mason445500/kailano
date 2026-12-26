@@ -1,21 +1,22 @@
 
 import * as T from '/three/three.module.js';
-import {height,nodes,chests,spawn,random,blocked,outfits,skinTones,hairColors,normalizeLook} from './world.js';
+import {height,nodes,chests,spawn,random,blocked,outfits,skinTones,hairColors,normalizeLook,trailDistance,regions} from './world.js';
+import {groundTexture,atmosphere,landmark} from './depth.js';
 import {decorate,ocean} from './scenery.js';
 const $=id=>document.getElementById(id), socket=io();
 let active=false, state=null, code='', id='', self=null, mode='survival', near=null, yaw=0,pitch=.27, jump=0,vy=0,rot=0,send=0;
 const keys=new Set(), pos=new T.Vector3(spawn.x,height(spawn.x,spawn.z),spawn.z);
-const scene=new T.Scene();scene.background=new T.Color(0x91d6ed);scene.fog=new T.FogExp2(0x91d6ed,.0036);
+const scene=new T.Scene();scene.background=new T.Color(0x91d6ed);scene.fog=new T.Fog(0xb6d5cf,55,220);
 const camera=new T.PerspectiveCamera(65,innerWidth/innerHeight,.1,550);
-const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;$('world').appendChild(renderer.domElement);
-scene.add(new T.HemisphereLight(0xc9efff,0x55734d,2.0));const sun=new T.DirectionalLight(0xffe4bb,2.8);sun.position.set(-60,90,45);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-105,right:105,top:105,bottom:-105,near:1,far:240});sun.shadow.bias=-.00035;scene.add(sun);
+const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;$('world').appendChild(renderer.domElement);
+scene.add(new T.HemisphereLight(0xbadfff,0x67754a,1.35));const sun=new T.DirectionalLight(0xffd4a2,3.1);sun.position.set(-75,65,45);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-105,right:105,top:105,bottom:-105,near:1,far:240});sun.shadow.bias=-.0002;sun.shadow.normalBias=.12;sun.shadow.radius=2.5;scene.add(sun);atmosphere(scene);
 const mats=new Map();function mat(c){if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.84}));return mats.get(c)}
 const cube=new T.BoxGeometry(1,1,1),sphere=new T.IcosahedronGeometry(1,1),cone=new T.ConeGeometry(1,1,7),cyl=new T.CylinderGeometry(.75,1,1,8);
 function mesh(g,c,x,y,z,sx=1,sy=1,sz=1,parent=scene){const m=new T.Mesh(g,mat(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-const land=new T.PlaneGeometry(230,230,180,180);land.rotateX(-Math.PI/2);const v=land.attributes.position,colors=[];const col=new T.Color();
-for(let i=0;i<v.count;i++){const x=v.getX(i),z=v.getZ(i),y=height(x,z);v.setY(i,y);const slope=Math.max(Math.abs(height(x+.8,z)-height(x-.8,z)),Math.abs(height(x,z+.8)-height(x,z-.8)));col.set(y<.65?0xe8cb8e:y<1.7?0xd3bb79:slope>.92&&y>7?0x8d9382:y>13?0x78924e:0x69a447);col.multiplyScalar(.86+.14*Math.sin(x*.25)*Math.cos(z*.28));colors.push(col.r,col.g,col.b)}
-land.setAttribute('color',new T.Float32BufferAttribute(colors,3));land.computeVertexNormals();const terrain=new T.Mesh(land,new T.MeshStandardMaterial({vertexColors:true,roughness:1}));terrain.receiveShadow=true;scene.add(terrain);
-const waterTime=ocean(scene);decorate(scene);
+const land=new T.PlaneGeometry(230,230,210,210);land.rotateX(-Math.PI/2);const v=land.attributes.position,colors=[];const col=new T.Color();
+for(let i=0;i<v.count;i++){const x=v.getX(i),z=v.getZ(i),y=height(x,z);v.setY(i,y);const slope=Math.max(Math.abs(height(x+.8,z)-height(x-.8,z)),Math.abs(height(x,z+.8)-height(x,z-.8)));col.set(y<.65?0xe8cb8e:y<1.7?0xd3bb79:slope>.92&&y>7?0x8d9382:y>13?0x78924e:0x69a447);const path=trailDistance(x,z);if(y>1.2&&path<3.2)col.lerp(new T.Color(0xb59a66),Math.max(0,Math.min(.9,(3.2-path)/1.3)));col.multiplyScalar(.92+.11*Math.sin(x*.25)*Math.cos(z*.28)+.05*Math.sin(z*.9+x*.5));colors.push(col.r,col.g,col.b)}
+land.setAttribute('color',new T.Float32BufferAttribute(colors,3));land.computeVertexNormals();const terrain=new T.Mesh(land,new T.MeshStandardMaterial({vertexColors:true,roughness:1,map:groundTexture()}));terrain.receiveShadow=true;terrain.castShadow=true;scene.add(terrain);
+const waterTime=ocean(scene);decorate(scene);landmark(scene);
 const rng=random(23), items=new Map();
 function tree(n){const g=new T.Group();g.position.set(n.x,height(n.x,n.z),n.z);scene.add(g);let h=4+rng()*3;mesh(cyl,0x956c43,0,h/2,0,.34,h,.34,g).rotation.z=.08;for(let i=0;i<5;i++){let a=i*Math.PI*2/5;const branch=mesh(cyl,0x88613d,Math.cos(a)*.55,h*.73,Math.sin(a)*.55,.14,1.8,.14,g);branch.rotation.z=Math.sin(a)*.75;branch.rotation.x=Math.cos(a)*.75;const leaf=mesh(sphere,i%2?0x397f45:0x64a747,Math.cos(a)*1.1,h,Math.sin(a)*1.1,1.55,1.05,1.45,g);leaf.rotation.y=a;}mesh(sphere,0x509b46,0,h+.85,0,1.35,1.05,1.35,g);return g}
 for(const n of nodes){let g;if(n.type==='wood')g=tree(n);else{g=new T.Group();g.position.set(n.x,height(n.x,n.z),n.z);scene.add(g);if(n.type==='stone'){mesh(sphere,0x8496a0,0,.65,0,1.15,.9,.95,g);mesh(sphere,0x9eaaa7,.8,.3,.3,.6,.5,.6,g)}else{mesh(sphere,0x3b9352,0,.55,0,.9,.7,.8,g);for(let i=0;i<4;i++)mesh(sphere,0xeeb24c,Math.cos(i*1.6)*.7,.8,Math.sin(i*1.6)*.6,.17,.17,.17,g)}}items.set(n.id,g)}
@@ -45,17 +46,18 @@ function exit(){active=false;socket.emit('leave');document.exitPointerLock?.();k
 $('exit').onclick=exit;socket.on('connect',()=>$('status').textContent='Server online • Create a private room or join a friend.');socket.on('disconnect',()=>{if(active)exit();$('status').textContent='Disconnected — reconnecting…'});socket.on('state',updateState);
 renderer.domElement.addEventListener('click',()=>{if(active)renderer.domElement.requestPointerLock?.()});document.addEventListener('pointerlockchange',()=>{$('resume').hidden=!active||document.pointerLockElement===renderer.domElement;keys.clear()});document.addEventListener('mousemove',e=>{if(active&&document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0025;pitch=T.MathUtils.clamp(pitch+e.movementY*.0025,-.2,.75)}});
 addEventListener('keydown',e=>{if(!active)return;if(['Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','KeyE','KeyB'].includes(e.code))e.preventDefault();keys.add(e.code);if(!e.repeat&&e.code==='KeyE'&&near)socket.emit('interact',near.id);if(!e.repeat&&e.code==='KeyB')socket.emit('build')});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-const camGoal=new T.Vector3(),look=new T.Vector3();const clock=new T.Clock();let t=0;
+const camGoal=new T.Vector3(),look=new T.Vector3(),probe=new T.Vector3();const clock=new T.Clock();let t=0;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);t+=dt;waterTime.value=t;for(const c of clouds)c.position.x+=dt*.3;
 if(active){
 let f=(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0),s=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0),moving=!!(f||s);
 if(moving){let d=Math.hypot(f,s);f/=d;s/=d;const dx=-Math.sin(yaw)*f+Math.cos(yaw)*s,dz=-Math.cos(yaw)*f-Math.sin(yaw)*s, speed=keys.has('ShiftLeft')?11:7;let x=pos.x+dx*speed*dt,z=pos.z+dz*speed*dt;if(Math.hypot(x,z)<94&&!blocked(x,z)) {pos.x=x;pos.z=z;}const target=Math.atan2(dx,dz);rot+=Math.atan2(Math.sin(target-rot),Math.cos(target-rot))*Math.min(1,dt*12)}
 if(keys.has('Space')&&jump===0){vy=7;jump=.01}vy-=19*dt;jump=Math.max(0,jump+vy*dt);if(jump===0)vy=0;pos.y=Math.max(-.2,height(pos.x,pos.z))+jump;player.position.copy(pos);player.rotation.y=rot;player.userData.limbs.forEach((l,i)=>l.rotation.x=moving?Math.sin(t*(keys.has('ShiftLeft')?13:9)+(i<2?0:Math.PI))*.65*(i%2?-1:1):0);
-look.set(pos.x,pos.y+1.55,pos.z);camGoal.set(pos.x+Math.sin(yaw)*8.2,pos.y+2.3+Math.sin(pitch)*7,pos.z+Math.cos(yaw)*8.2);camGoal.y=Math.max(camGoal.y,height(camGoal.x,camGoal.z)+1);camera.position.lerp(camGoal,1-Math.exp(-dt*13));camera.lookAt(look);
+look.set(pos.x,pos.y+1.65,pos.z);const camDist=6.4,camSide=.65;camGoal.set(pos.x+Math.sin(yaw)*camDist+Math.cos(yaw)*camSide,pos.y+2.0+Math.sin(pitch)*5.2,pos.z+Math.cos(yaw)*camDist-Math.sin(yaw)*camSide);for(let i=1;i<=12;i++){probe.copy(look).lerp(camGoal,i/12);if(probe.y<height(probe.x,probe.z)+.45||blocked(probe.x,probe.z)){camGoal.copy(look).lerp(camGoal,Math.max(.16,(i-1)/12));break}}camGoal.y=Math.max(camGoal.y,height(camGoal.x,camGoal.z)+.55);camera.position.lerp(camGoal,1-Math.exp(-dt*16));camera.lookAt(look);
 send+=dt;if(send>.065){send=0;socket.emit('move',{x:pos.x,z:pos.z,y:jump,rot})}
 near=null;let closest=3.7;for(const n of mode==='survival'?nodes:chests){if(!items.get(n.id).visible)continue;let d=Math.hypot(n.x-pos.x,n.z-pos.z);if(d<closest){near=n;closest=d}}$('prompt').textContent=near?'E  ·  '+(mode==='battle'?'Open chest':'Gather '+near.type):'';
+const region=regions.reduce((best,r)=>Math.hypot(r.x-pos.x,r.z-pos.z)<Math.hypot(best.x-pos.x,best.z-pos.z)?r:best,regions[0]);$('region').textContent=region.name;
 if(state)for(const p of state.players){const g=others.get(p.id);if(g){g.position.lerp(new T.Vector3(p.x,Math.max(-.2,height(p.x,p.z))+p.y,p.z),1-Math.exp(-dt*9));g.rotation.y=p.rot}}
-}else{camera.position.set(Math.sin(t*.035)*105,47,Math.cos(t*.035)*105);camera.lookAt(0,3,0)}
+}else{camera.position.set(Math.sin(.55+t*.025)*112,53,Math.cos(.55+t*.025)*112);camera.lookAt(0,5,0)}
 renderer.render(scene,camera);if(!active&&lockerOpen){preview.rotation.y+=dt*.65;previewRenderer.render(previewScene,previewCamera)}}
 const locker=$('locker');let lockerOpen=false;
 const previewScene=new T.Scene();previewScene.background=new T.Color(0x21454b);previewScene.add(new T.HemisphereLight(0xffffff,0x6c8879,2.8));const pl=new T.DirectionalLight(0xffdfb4,2.4);pl.position.set(3,5,4);previewScene.add(pl);
