@@ -17,3 +17,5 @@ Survival currently supports shared resource gathering, XP and wall placement. Ba
 Version 0.3 adds layered ridges, flattened village sites, dirt trails, terrain grain, directional lighting, atmospheric distance fog, distant islands, a lookout landmark, named regions and terrain-aware camera shortening. Procedural art remains a prototype; browser testing is still required.
 
 0.4 Tidewater: original waterfront market stalls, lanterns, a harbor beacon, extended dock, decorative sailboats and revised wave/fresnel/fog water shader. Boats are scenery only, not yet playable. Inspired by the broad coastal exploration feel of browser sailing games; no assets copied. Browser visual testing required.
+
+0.5 Homestead: shared resource stockpile, personal fictional tool upgrade tiers, respawning resource nodes, metal ore, grid-snapped foundations/walls/doorways/windows/roofs, ghost previews, wall collision and remote character walk animation. Resource instances, static shadow maps, reduced geometry and quality options target performance. Building currently supports a single story; rooms are temporary. Browser playtest required.

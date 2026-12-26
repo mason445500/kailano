@@ -19,10 +19,35 @@ export const rocks=[{x:-12,z:-23},{x:21,z:-12},{x:-48,z:-39},{x:57,z:-13},{x:-31
 export function blocked(x,z){return huts.some(h=>Math.abs(x-h.x)<3.5&&Math.abs(z-h.z)<3.2&&(Math.abs(x-h.x)>2.4||z<h.z-2.05||z>h.z+2.05&&Math.abs(x-h.x)>1.1))||rocks.some(r=>Math.hypot(x-r.x,z-r.z)<2.25)||ruins.some(r=>Math.abs(x-r.x)<3.5&&Math.abs(z-r.z)<3.5&&(Math.abs(x-r.x)>2.45||z<r.z-2.45))}
 const rng=random(), clear=(x,z)=>!huts.some(h=>Math.hypot(x-h.x,z-h.z)<8)&&!ruins.some(h=>Math.hypot(x-h.x,z-h.z)<5)&&!rocks.some(h=>Math.hypot(x-h.x,z-h.z)<5)&&Math.hypot(x,z-12)>8&&trailDistance(x,z)>2.6;
 export const nodes=[];
-for(let i=0;i<190;i++){let a=rng()*Math.PI*2,r=12+Math.sqrt(rng())*68,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!clear(x,z)||height(x,z)<.75)continue;nodes.push({id:'n'+i,type:i%5===0?'stone':i%7===0?'food':'wood',x,z});}
+for(let i=0;i<190;i++){let a=rng()*Math.PI*2,r=12+Math.sqrt(rng())*68,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!clear(x,z)||height(x,z)<.75)continue;nodes.push({id:'n'+i,type:i%11===0?'metal':i%5===0?'stone':i%7===0?'food':'wood',x,z});}
 export const chests=[...huts.map(h=>({x:h.x-1.65,z:h.z-1.3})),...ruins.map(r=>({x:r.x+1.2,z:r.z-1.6})),...rocks.map(r=>({x:r.x+3.2,z:r.z-1.8}))].map((n,i)=>({...n,id:'c'+i,type:'chest'}));
 export const spawn={x:0,z:12};
 export const outfits=[{name:'Island explorer',shirt:0x258e83,pants:0x535748,gear:0xb38c53},{name:'Sunset scout',shirt:0xd76541,pants:0x374c60,gear:0xe8b65b},{name:'Harbor captain',shirt:0x3d659d,pants:0xddd2aa,gear:0x493d32},{name:'Jungle ranger',shirt:0x748c42,pants:0x454a38,gear:0x8e673d},{name:'Storm runner',shirt:0x614c83,pants:0x262f42,gear:0x90d3d6},{name:'Beach adventurer',shirt:0xe1b643,pants:0x526d89,gear:0xc47f55}];
 export const skinTones=[0xf2c49c,0xdba078,0xb97954,0x89573e,0x5e3c2e];
 export const hairColors=[0x33251e,0x79513b,0xd6ac64,0x20232a,0x9a4834];
 export function normalizeLook(v){const safe=(n,max)=>Number.isInteger(n)&&n>=0&&n<max?n:0;return {outfit:safe(v?.outfit,outfits.length),skin:safe(v?.skin,skinTones.length),hair:safe(v?.hair,hairColors.length),hat:safe(v?.hat,4),pack:safe(v?.pack,3)}}
+
+export const recipes={woodAxe:{name:'Wood axe',cost:{wood:5},tier:1},stoneAxe:{name:'Stone axe',cost:{wood:4,stone:6},tier:2},metalAxe:{name:'Metal axe',cost:{wood:5,stone:4,metal:8},tier:3}};
+export const pieces={foundation:{name:'Foundation',cost:{wood:5}},wall:{name:'Wall',cost:{wood:3}},doorway:{name:'Doorway',cost:{wood:4}},window:{name:'Window wall',cost:{wood:4}},roof:{name:'Roof',cost:{wood:4}}};
+export const tile=3;
+export function canAfford(stock,cost){return Object.entries(cost).every(([k,n])=>(stock[k]||0)>=n)}
+export function spend(stock,cost){for(const [k,n] of Object.entries(cost))stock[k]-=n}
+export function placement(builds,kind,x,z,side){
+ if(!Object.hasOwn(pieces,kind)||!Number.isInteger(side)||side<0||side>3||![x,z].every(Number.isFinite)||Math.abs(x%tile)>0.001||Math.abs(z%tile)>0.001||Math.hypot(x,z)>78)return null;
+ const base=builds.find(b=>b.kind==='foundation'&&b.x===x&&b.z===z);
+ if(kind==='foundation'){
+ if(base||blocked(x,z)||height(x,z)<.7||nodes.some(n=>Math.hypot(x-n.x,z-n.z)<1.8))return null;
+ const hs=[height(x,z),...[-1.4,1.4].flatMap(a=>[-1.4,1.4].map(b=>height(x+a,z+b)))];
+ const adjacent=builds.find(b=>b.kind==='foundation'&&Math.abs(b.x-x)+Math.abs(b.z-z)===tile);
+ const y=adjacent?adjacent.y:Math.max(...hs)+.18;
+ if(Math.max(...hs)>y+.1||y-Math.min(...hs)>1.1)return null;
+ return {kind,x,z,y,side:0};
+ }
+ if(!base)return null;
+ if(kind==='roof'){if(builds.some(b=>b.kind==='roof'&&b.x===x&&b.z===z))return null;return{kind,x,z,y:base.y,side:0}}
+ const dx=[0,1,0,-1][side],dz=[1,0,-1,0][side];
+ if(builds.some(b=>!['foundation','roof'].includes(b.kind)&&((b.x===x&&b.z===z&&b.side===side)||(b.x===x+dx*tile&&b.z===z+dz*tile&&b.side===(side+2)%4))))return null;
+ return{kind,x,z,y:base.y,side};
+}
+export function floorAt(builds,x,z){let y=height(x,z);for(const b of builds)if(b.kind==='foundation'&&Math.abs(x-b.x)<1.55&&Math.abs(z-b.z)<1.55)y=Math.max(y,b.y);return y}
+export function wallAt(builds,x,z){for(const b of builds){if(!['wall','doorway','window'].includes(b.kind))continue;const dx=x-b.x-[0,1.5,0,-1.5][b.side],dz=z-b.z-[1.5,0,-1.5,0][b.side],along=b.side%2?dz:dx,across=b.side%2?dx:dz;if(Math.abs(across)<.36&&Math.abs(along)<1.68&&!(b.kind==='doorway'&&Math.abs(along)<.64))return true}return false}

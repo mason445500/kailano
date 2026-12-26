@@ -30,7 +30,7 @@ export function decorate(scene){
  else if(i%5===1){put(rock,i%2?0x9a9f94:0x757f83,x,y+.45,z,.7+rng(),.65+rng(),.8,.2,rng()*6,.15)}
  else{let scale=.55+rng()*.7;for(let j=0;j<5;j++)put(leaf,j%2?0x3b8748:0x7dae47,x,y+.07,z,scale*.6,scale*.6,scale,0,j*1.26,0,false)}
  }
- for(let i=0;i<1450;i++){let a=rng()*6.28,r=Math.sqrt(rng())*84,x=Math.cos(a)*r,z=Math.sin(a)*r,y=ground(x,z);if(y<1.1||trailDistance(x,z)<1.7||blocked(x,z)||huts.some(h=>Math.hypot(x-h.x,z-h.z)<4))continue;let s=.14+rng()*.34;put(leaf,i%3?0x6f9e40:0x92b952,x,y+.02,z,s,s,s,.4,rng()*6.28,0,false);if(i%17===0)put(ball,0xf3d96e,x,y+.25,z,.09,.09,.09,0,0,0,false)}
+ for(let i=0;i<2400;i++){let a=rng()*6.28,r=Math.sqrt(rng())*84,x=Math.cos(a)*r,z=Math.sin(a)*r,y=ground(x,z);if(y<1.1||trailDistance(x,z)<1.7||blocked(x,z)||huts.some(h=>Math.hypot(x-h.x,z-h.z)<4))continue;let s=.18+rng()*.36;for(let j=0;j<3;j++)put(leaf,i%3?0x6f9e40:0x92b952,x,y+.025,z,s*.38,s*1.1,s*.65,.9,j*2.1,0,false);if(i%17===0)put(ball,0xf3d96e,x,y+.25,z,.09,.09,.09,0,0,0,false)}
  // Harbor details and fishing boats.
  for(let i=0;i<17;i++){let z=78+i*.85;put(box,boards,9,.75,z,4,.24,.79);if(i%4===0)for(let x of [7.2,10.8]){put(trunk,wood,x,-.35,z,.19,2.8,.19);put(box,wood,x,1.25,z,.22,.8,.22)}}
  for(let i=0;i<3;i++){let x=15+i*4.5,z=91+i*2;put(rock,0x976037,x,.05,z,1.35,.5,2.5,0,.18,0);put(box,0xd2a574,x,.37,z,1.1,.1,2.4);put(box,wood,x,.8,z,.13,1.1,.13);put(box,0xe5d6af,x+.45,1.25,z,.92,.9,.06,0,.12,.2)}
@@ -57,5 +57,5 @@ export function ocean(scene){
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`});
- const m=new T.Mesh(new T.PlaneGeometry(1000,1000,140,140),material);m.rotation.x=-Math.PI/2;m.position.y=-.15;scene.add(m);return uniforms.time;
+ const m=new T.Mesh(new T.PlaneGeometry(1000,1000,64,64),material);m.rotation.x=-Math.PI/2;m.position.y=-.15;scene.add(m);return uniforms.time;
 }

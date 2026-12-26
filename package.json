@@ -1,11 +1,11 @@
 {
   "name": "kailano",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check public/game.js && node --check public/world.js && node --check public/scenery.js && node --check public/depth.js && node --check public/coast.js"
+    "check": "node --check server.js && node --check public/game.js && node --check public/world.js && node --check public/scenery.js && node --check public/depth.js && node --check public/coast.js && node --check public/building.js"
   },
   "engines": {
     "node": ">=20"
