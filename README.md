@@ -31,3 +31,5 @@ Version 0.3 adds layered ridges, flattened village sites, dirt trails, terrain g
 Sky and Paradise tools, challenge-gated age table kits, and optional synthesized ambient water/wind audio are included. Sound starts only after clicking Sound off to turn it on.
 
 0.10: survival world snapshots every 15 seconds and on leave, private rejoin tokens stored in browser, optional public room list, crew supply chests, six story clues, weather, fishing and backpack upgrades. Render free instances use ephemeral storage; set KAILANO_SAVE_PATH to a mounted persistent disk to retain data across instance replacement. Do not put saves under public/ or commit them.
+
+0.10 client: Continue-world buttons, callsigns and teammate labels, public world discovery, recipe search, story journal, FPS and ping, lightweight rain and fog effects, shared chests. Integration test now covers rejoining with a private token. Free Render disk remains ephemeral.
