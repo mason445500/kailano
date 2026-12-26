@@ -11,7 +11,8 @@ function rawHeight(x,z){
 export function random(seed=141){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
 export const huts=[{x:31,z:13,c:0xdca36d},{x:45,z:19,c:0xe3bd84},{x:30,z:28,c:0x82a9a0},{x:-25,z:20,c:0xc6a475},{x:12,z:66,c:0xcfaa79},{x:22,z:69,c:0xbda47e},{x:-41,z:-19,c:0x9f9a77},{x:44,z:-24,c:0xd8a16c}];
 export const ruins=[{x:-19,z:-47},{x:11,z:-30},{x:-53,z:23},{x:48,z:41}];
-export function height(x,z){let y=rawHeight(x,z);for(const h of huts){const d=Math.max(Math.abs(x-h.x),Math.abs(z-h.z));if(d<8){const t=Math.max(0,Math.min(1,(8-d)/3.8));y+=(rawHeight(h.x,h.z)-y)*t*t*(3-2*t)}}for(const h of ruins){const d=Math.max(Math.abs(x-h.x),Math.abs(z-h.z));if(d<7){const t=Math.max(0,Math.min(1,(7-d)/3.3));y+=(rawHeight(h.x,h.z)-y)*t*t*(3-2*t)}}return y}
+export const caves=[{id:'cave0',name:'Moonstone Grotto',x:-57,z:-43,level:3},{id:'cave1',name:'Sunken Crystal Cavern',x:53,z:-35,level:5}];
+export function height(x,z){let y=rawHeight(x,z);for(const h of huts){const d=Math.max(Math.abs(x-h.x),Math.abs(z-h.z));if(d<8){const t=Math.max(0,Math.min(1,(8-d)/3.8));y+=(rawHeight(h.x,h.z)-y)*t*t*(3-2*t)}}for(const h of ruins){const d=Math.max(Math.abs(x-h.x),Math.abs(z-h.z));if(d<7){const t=Math.max(0,Math.min(1,(7-d)/3.3));y+=(rawHeight(h.x,h.z)-y)*t*t*(3-2*t)}}for(const c of caves){const d=Math.max(Math.abs(x-c.x),Math.abs(z-c.z));if(d<8){const t=Math.min(1,(8-d)/3);y+=(rawHeight(c.x,c.z)-y)*t*t*(3-2*t)}}return y}
 export const trails=[[{x:0,z:12},{x:12,z:17},{x:24,z:16},{x:31,z:17},{x:43,z:22},{x:46,z:37},{x:28,z:55},{x:15,z:65}],[{x:0,z:12},{x:-12,z:14},{x:-25,z:23},{x:-41,z:26},{x:-53,z:27}],[{x:0,z:12},{x:3,z:-1},{x:8,z:-17},{x:12,z:-25},{x:14,z:-38},{x:1,z:-48},{x:-18,z:-43}],[{x:12,z:-25},{x:25,z:-19},{x:39,z:-19},{x:44,z:-20}]];
 export function trailDistance(x,z){let d=1e4;for(const path of trails)for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)));d=Math.min(d,Math.hypot(x-a.x-t*dx,z-a.z-t*dz))}return d}
 export const regions=[{name:'Coconut Cove',x:17,z:65},{name:'Sunset Village',x:35,z:20},{name:'Fernwood Jungle',x:-28,z:20},{name:'Cloudpeak Ridge',x:-34,z:-35},{name:'Old Temple',x:11,z:-30},{name:'Emerald Highlands',x:36,z:-38},{name:'Coral Strand',x:53,z:47},{name:'Tidewater Valley',x:0,z:12}];
@@ -59,9 +60,12 @@ export const pieces={
  garden:{name:'Garden plot',category:'Survival',icon:'floor',cost:{wood:4,fiber:3}},
  workbench:{name:'Workbench',category:'Furniture',icon:'table',cost:{planks:6,stone:2}},
  lantern:{name:'Lantern',category:'Furniture',icon:'chest',cost:{metal:2,rope:1}},
- rug:{name:'Woven rug',category:'Furniture',icon:'floor',cost:{fiber:5,rope:1}}
+ rug:{name:'Woven rug',category:'Furniture',icon:'floor',cost:{fiber:5,rope:1}},
+ reinforcedWall:{name:'Reinforced stone wall',category:'Structure',icon:'wall',cost:{brick:4,wood:2}},
+ crystalLamp:{name:'Crystal lamp',category:'Furniture',icon:'chest',cost:{crystal:2,planks:2,metal:1}},
+ crate:{name:'Decorative supply crate',category:'Furniture',icon:'chest',cost:{planks:3}}
 };
-export const furnishings=['bed','table','bench','chest','purifier','campfire','garden','workbench','lantern','rug'];
+export const furnishings=['bed','table','bench','chest','purifier','campfire','garden','workbench','lantern','rug','crystalLamp','crate'];
 export const tile=3;
 export function canAfford(stock,cost){return Object.entries(cost).every(([k,n])=>(stock[k]||0)>=n)}
 export function spend(stock,cost){for(const [k,n] of Object.entries(cost))stock[k]-=n}
@@ -84,9 +88,9 @@ export function placement(builds,kind,x,z,side){
  return{kind,x,z,y:base.y,side};
 }
 export function floorAt(builds,x,z){let y=height(x,z);for(const b of builds)if(b.kind==='foundation'&&Math.abs(x-b.x)<1.55&&Math.abs(z-b.z)<1.55)y=Math.max(y,b.y);return y}
-export function wallAt(builds,x,z){for(const b of builds){if(!['wall','doorway','window'].includes(b.kind))continue;const dx=x-b.x-[0,1.5,0,-1.5][b.side],dz=z-b.z-[1.5,0,-1.5,0][b.side],along=b.side%2?dz:dx,across=b.side%2?dx:dz;if(Math.abs(across)<.36&&Math.abs(along)<1.68&&!(b.kind==='doorway'&&Math.abs(along)<.64))return true}return false}
+export function wallAt(builds,x,z){for(const b of builds){if(!['wall','doorway','window','reinforcedWall'].includes(b.kind))continue;const dx=x-b.x-[0,1.5,0,-1.5][b.side],dz=z-b.z-[1.5,0,-1.5,0][b.side],along=b.side%2?dz:dx,across=b.side%2?dx:dz;if(Math.abs(across)<.36&&Math.abs(along)<1.68&&!(b.kind==='doorway'&&Math.abs(along)<.64))return true}return false}
 
-export const caves=[{id:'cave0',name:'Moonstone Grotto',x:-57,z:-43,level:3},{id:'cave1',name:'Sunken Crystal Cavern',x:53,z:-35,level:5}];
+
 export function caveBlocked(x,z,unlocked=[]){for(const c of caves){const dx=x-c.x,dz=z-c.z;if(Math.abs(dx)<4.1&&Math.abs(dz)<5.1){if(Math.abs(dx)>2.8||dz< -3.8)return true;if(!unlocked.includes(c.id)&&dz<3.8&&dz>2.7)return true}}return false}
 export const wildlife=[{id:'a0',x:17,z:32},{id:'a1',x:-20,z:40},{id:'a2',x:36,z:-6},{id:'a3',x:-37,z:-4}];
 export function recipeReady(r,p,stock,builds){return !(r.flag&&p[r.flag]||r.tier&&p.tier!==r.tier-1||r.requires&&!p[r.requires]||r.station&&!builds.some(b=>b.kind===r.station&&Math.hypot(b.x-p.x,b.z-p.z)<6))&&canAfford(stock,r.cost)}

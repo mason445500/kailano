@@ -3,11 +3,11 @@ import * as T from '/three/three.module.js';
 import {random,height,trailDistance,regions} from './world.js';
 export function groundTexture(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d'),im=ctx.createImageData(256,256),r=random(108);
- for(let y=0;y<256;y++)for(let x=0;x<256;x++){const i=(y*256+x)*4;const n=208+19*Math.sin(x*.24)*Math.cos(y*.31)+14*Math.sin(x*.67+y*.29)+r()*32;im.data[i]=im.data[i+1]=im.data[i+2]=n;im.data[i+3]=255}
- ctx.putImageData(im,0,0);const tex=new T.CanvasTexture(canvas);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(44,44);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return tex
+ for(let y=0;y<256;y++)for(let x=0;x<256;x++){const i=(y*256+x)*4;const n=220+r()*27;im.data[i]=im.data[i+1]=im.data[i+2]=n;im.data[i+3]=255}
+ ctx.putImageData(im,0,0);const tex=new T.CanvasTexture(canvas);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(28,28);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return tex
 }
 export function atmosphere(scene){
- const sky=new T.Mesh(new T.SphereGeometry(420,32,18),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 v; void main(){v=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 v; void main(){float h=normalize(v).y;vec3 horizon=vec3(.74,.87,.83), top=vec3(.22,.54,.76);vec3 c=mix(horizon,top,smoothstep(-.02,.72,h));float sun=pow(max(0.,dot(normalize(v),normalize(vec3(-.65,.48,.43)))),100.);c+=vec3(1.,.67,.35)*sun*.5;gl_FragColor=vec4(c,1.);}'}));sky.renderOrder=-10;scene.add(sky);
+ const sky=new T.Mesh(new T.SphereGeometry(420,32,18),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{night:{value:0}},vertexShader:'varying vec3 v; void main(){v=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 v; uniform float night; void main(){float h=normalize(v).y;vec3 horizon=vec3(.74,.87,.83), top=vec3(.22,.54,.76);vec3 c=mix(horizon,top,smoothstep(-.02,.72,h));float sun=pow(max(0.,dot(normalize(v),normalize(vec3(-.65,.48,.43)))),100.);c+=vec3(1.,.67,.35)*sun*.5;c=mix(c,mix(vec3(.055,.10,.17),vec3(.008,.015,.045),smoothstep(-.02,.72,h)),night);gl_FragColor=vec4(c,1.);}'}));sky.name='skyDome';sky.renderOrder=-10;scene.add(sky);
  const r=random(303), rockGeo=new T.IcosahedronGeometry(1,1),mats=[0x647d75,0x768783,0x8d9b8f,0x6c9279].map(color=>new T.MeshStandardMaterial({color,roughness:1,flatShading:true}));
  for(let j=0;j<6;j++){let a=j*1.047+.35,dist=130+r()*48,cx=Math.cos(a)*dist,cz=Math.sin(a)*dist;
  for(let i=0;i<9;i++){let x=cx+(r()-.5)*24,z=cz+(r()-.5)*20,h=3+r()*12;const m=new T.Mesh(rockGeo,mats[i%4]);m.position.set(x,h*.18-1,z);m.scale.set(6+r()*7,h,5+r()*8);m.rotation.y=r()*6;scene.add(m)}
