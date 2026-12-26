@@ -16,7 +16,7 @@ export const trails=[[{x:0,z:12},{x:12,z:17},{x:24,z:16},{x:31,z:17},{x:43,z:22}
 export function trailDistance(x,z){let d=1e4;for(const path of trails)for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)));d=Math.min(d,Math.hypot(x-a.x-t*dx,z-a.z-t*dz))}return d}
 export const regions=[{name:'Coconut Cove',x:17,z:65},{name:'Sunset Village',x:35,z:20},{name:'Fernwood Jungle',x:-28,z:20},{name:'Cloudpeak Ridge',x:-34,z:-35},{name:'Old Temple',x:11,z:-30},{name:'Emerald Highlands',x:36,z:-38},{name:'Coral Strand',x:53,z:47},{name:'Tidewater Valley',x:0,z:12}];
 export const rocks=[{x:-12,z:-23},{x:21,z:-12},{x:-48,z:-39},{x:57,z:-13},{x:-31,z:46},{x:54,z:50},{x:3,z:-67},{x:-64,z:3}];
-export function blocked(x,z){return huts.some(h=>Math.abs(x-h.x)<3.5&&Math.abs(z-h.z)<3.2&&(Math.abs(x-h.x)>2.4||z<h.z-2.05||z>h.z+2.05&&Math.abs(x-h.x)>1.1))||rocks.some(r=>Math.hypot(x-r.x,z-r.z)<2.25)||ruins.some(r=>Math.abs(x-r.x)<3.5&&Math.abs(z-r.z)<3.5&&(Math.abs(x-r.x)>2.45||z<r.z-2.45))}
+export function blocked(x,z,mode='battle'){return (mode==='battle'&&huts.some(h=>Math.abs(x-h.x)<3.5&&Math.abs(z-h.z)<3.2&&(Math.abs(x-h.x)>2.4||z<h.z-2.05||z>h.z+2.05&&Math.abs(x-h.x)>1.1)))||rocks.some(r=>Math.hypot(x-r.x,z-r.z)<2.25)||ruins.some(r=>Math.abs(x-r.x)<3.5&&Math.abs(z-r.z)<3.5&&(Math.abs(x-r.x)>2.45||z<r.z-2.45))}
 const rng=random(), clear=(x,z)=>!huts.some(h=>Math.hypot(x-h.x,z-h.z)<8)&&!ruins.some(h=>Math.hypot(x-h.x,z-h.z)<5)&&!rocks.some(h=>Math.hypot(x-h.x,z-h.z)<5)&&Math.hypot(x,z-12)>8&&trailDistance(x,z)>2.6;
 export const nodes=[];
 for(let i=0;i<190;i++){let a=rng()*Math.PI*2,r=12+Math.sqrt(rng())*68,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!clear(x,z)||height(x,z)<.75)continue;nodes.push({id:'n'+i,type:i%11===0?'metal':i%5===0?'stone':i%7===0?'food':'wood',x,z});}
@@ -33,7 +33,16 @@ export const recipes={
  stoneAxe:{name:'Stone axe',category:'Tools',icon:'axe',cost:{wood:4,stone:6},tier:2,desc:'Improves gathering and unlocks metal ore.'},
  metalAxe:{name:'Metal axe',category:'Tools',icon:'axe',cost:{wood:5,stone:4,metal:8},tier:3,desc:'Maximum resource gathering yield.'},
  planks:{name:'Wood planks',category:'Materials',icon:'planks',cost:{wood:2},output:{planks:4},desc:'Four refined planks for furniture and finishing.'},
- rope:{name:'Rope',category:'Materials',icon:'rope',cost:{fiber:3},output:{rope:2},desc:'Two lengths of rope from island plant fiber.'}
+ rope:{name:'Rope',category:'Materials',icon:'rope',cost:{fiber:3},output:{rope:2},desc:'Two lengths of rope from island plant fiber.'},
+ stonePick:{name:'Stone pickaxe',category:'Tools',icon:'hammer',cost:{wood:3,stone:4},flag:'stonePick',desc:'Improves stone gathering and unlocks metal ore.'},
+ metalPick:{name:'Metal pickaxe',category:'Tools',icon:'hammer',cost:{wood:4,metal:6},flag:'metalPick',requires:'stonePick',desc:'Improved stone and metal resource yields.'},
+ tracker:{name:'Wildlife tracker',category:'Tools',icon:'hammer',cost:{wood:3,fiber:3,stone:2},flag:'tracker',desc:'Unlocks cartoon wildlife food encounters.'},
+ cloth:{name:'Cloth',category:'Materials',icon:'planks',cost:{fiber:4},output:{cloth:2},desc:'Soft material for useful supplies.'},
+ brick:{name:'Stone blocks',category:'Materials',icon:'planks',cost:{stone:4},output:{brick:2},desc:'Refined stone for repair supplies.'},
+ meal:{name:'Cooked meal',category:'Supplies',icon:'chest',cost:{food:2,wood:1},output:{meal:1},station:'campfire',desc:'Restore more hunger than raw island food. Requires a nearby campfire.'},
+ bandage:{name:'First aid wrap',category:'Supplies',icon:'rope',cost:{cloth:2},output:{bandage:1},desc:'Restores health when used.'},
+ repairKit:{name:'Repair kit',category:'Supplies',icon:'hammer',cost:{planks:2,brick:1},output:{repairKit:1},desc:'Restores a damaged building piece.'},
+ cavePass:{name:'Cave explorer kit',category:'Tools',icon:'chest',cost:{rope:2,metal:2,cloth:1},flag:'cavePass',desc:'Unlocks cave access at level 3.'}
 };
 export const pieces={
  foundation:{name:'Foundation',category:'Structure',icon:'floor',cost:{wood:5}},
@@ -44,9 +53,15 @@ export const pieces={
  bed:{name:'Bed',category:'Furniture',icon:'bed',cost:{planks:4,rope:2}},
  table:{name:'Table',category:'Furniture',icon:'table',cost:{planks:5}},
  bench:{name:'Bench',category:'Furniture',icon:'bench',cost:{planks:3,rope:1}},
- chest:{name:'Storage chest',category:'Furniture',icon:'chest',cost:{planks:6,metal:1}}
+ chest:{name:'Storage chest',category:'Furniture',icon:'chest',cost:{planks:6,metal:1}},
+ purifier:{name:'Water purifier',category:'Survival',icon:'chest',cost:{planks:4,stone:3,fiber:2}},
+ campfire:{name:'Campfire',category:'Survival',icon:'floor',cost:{wood:3,stone:4}},
+ garden:{name:'Garden plot',category:'Survival',icon:'floor',cost:{wood:4,fiber:3}},
+ workbench:{name:'Workbench',category:'Furniture',icon:'table',cost:{planks:6,stone:2}},
+ lantern:{name:'Lantern',category:'Furniture',icon:'chest',cost:{metal:2,rope:1}},
+ rug:{name:'Woven rug',category:'Furniture',icon:'floor',cost:{fiber:5,rope:1}}
 };
-export const furnishings=['bed','table','bench','chest'];
+export const furnishings=['bed','table','bench','chest','purifier','campfire','garden','workbench','lantern','rug'];
 export const tile=3;
 export function canAfford(stock,cost){return Object.entries(cost).every(([k,n])=>(stock[k]||0)>=n)}
 export function spend(stock,cost){for(const [k,n] of Object.entries(cost))stock[k]-=n}
@@ -54,7 +69,7 @@ export function placement(builds,kind,x,z,side){
  if(!Object.hasOwn(pieces,kind)||!Number.isInteger(side)||side<0||side>3||![x,z].every(Number.isFinite)||Math.abs(x%tile)>0.001||Math.abs(z%tile)>0.001||Math.hypot(x,z)>78)return null;
  const base=builds.find(b=>b.kind==='foundation'&&b.x===x&&b.z===z);
  if(kind==='foundation'){
- if(base||blocked(x,z)||height(x,z)<.7||nodes.some(n=>Math.hypot(x-n.x,z-n.z)<1.8))return null;
+ if(base||blocked(x,z,'survival')||caves.some(c=>Math.hypot(c.x-x,c.z-z)<8)||height(x,z)<.7||nodes.some(n=>Math.hypot(x-n.x,z-n.z)<1.8))return null;
  const hs=[height(x,z),...[-1.4,1.4].flatMap(a=>[-1.4,1.4].map(b=>height(x+a,z+b)))];
  const adjacent=builds.find(b=>b.kind==='foundation'&&Math.abs(b.x-x)+Math.abs(b.z-z)===tile);
  const y=adjacent?adjacent.y:Math.max(...hs)+.18;
@@ -70,3 +85,8 @@ export function placement(builds,kind,x,z,side){
 }
 export function floorAt(builds,x,z){let y=height(x,z);for(const b of builds)if(b.kind==='foundation'&&Math.abs(x-b.x)<1.55&&Math.abs(z-b.z)<1.55)y=Math.max(y,b.y);return y}
 export function wallAt(builds,x,z){for(const b of builds){if(!['wall','doorway','window'].includes(b.kind))continue;const dx=x-b.x-[0,1.5,0,-1.5][b.side],dz=z-b.z-[1.5,0,-1.5,0][b.side],along=b.side%2?dz:dx,across=b.side%2?dx:dz;if(Math.abs(across)<.36&&Math.abs(along)<1.68&&!(b.kind==='doorway'&&Math.abs(along)<.64))return true}return false}
+
+export const caves=[{id:'cave0',name:'Moonstone Grotto',x:-57,z:-43,level:3},{id:'cave1',name:'Sunken Crystal Cavern',x:53,z:-35,level:5}];
+export function caveBlocked(x,z,unlocked=[]){for(const c of caves){const dx=x-c.x,dz=z-c.z;if(Math.abs(dx)<4.1&&Math.abs(dz)<5.1){if(Math.abs(dx)>2.8||dz< -3.8)return true;if(!unlocked.includes(c.id)&&dz<3.8&&dz>2.7)return true}}return false}
+export const wildlife=[{id:'a0',x:17,z:32},{id:'a1',x:-20,z:40},{id:'a2',x:36,z:-6},{id:'a3',x:-37,z:-4}];
+export function recipeReady(r,p,stock,builds){return !(r.flag&&p[r.flag]||r.tier&&p.tier!==r.tier-1||r.requires&&!p[r.requires]||r.station&&!builds.some(b=>b.kind===r.station&&Math.hypot(b.x-p.x,b.z-p.z)<6))&&canAfford(stock,r.cost)}
