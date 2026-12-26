@@ -1,1 +1,15 @@
-# kailano
+# KAILANO
+
+Original browser-based third-person island adventure. Early prototype 0.1.
+
+## Run
+Use Node 20 or newer. Run npm install, npm run check, then npm start. Open http://localhost:3000.
+
+## Render
+Create a Node Web Service from this repository. Build command: npm install. Start command: npm start. Health check path: /health. A single instance supports private room codes; no database is used yet.
+
+## Play
+Create a Survival room or Battle chest-rush prototype room. Friends enter the six-character room code. Desktop controls: WASD, mouse, Space, Shift, E to interact, B to build a wall. Escape releases the mouse. Click the game to resume.
+
+## Scope
+Survival currently supports shared resource gathering, XP and wall placement. Battle is a timed competitive chest-collection prototype, not the full combat or team mode. No persistent saves, boats, ocean unlocks, advanced crafting, mobile controls, or full collision/physics yet. Rooms reset when empty or the server restarts. The island uses procedural original geometry. Runtime/browser playtesting remains necessary.
