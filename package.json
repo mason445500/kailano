@@ -1,12 +1,12 @@
 {
   "name": "kailano",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check public/game.js && node --check public/world.js && node --check public/scenery.js && node --check public/depth.js && node --check public/coast.js && node --check public/building.js && node --check public/life.js",
-    "postinstall": "npm run check && node --test tests/world.test.js"
+    "check": "node --check server.js && node --check public/game.js && node --check public/world.js && node --check public/scenery.js && node --check public/depth.js && node --check public/coast.js && node --check public/building.js && node --check public/life.js && node --check public/expedition.js",
+    "postinstall": "npm run check && node --test tests/*.test.js"
   },
   "engines": {
     "node": ">=20"

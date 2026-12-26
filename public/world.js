@@ -1,7 +1,7 @@
 
 export const radius=100;
 function rawHeight(x,z){
- const a=Math.atan2(z,x), r=Math.hypot(x,z), edge=94+5*Math.sin(a*3)+4*Math.cos(a*5)+2*Math.sin(a*8);
+ const a=Math.atan2(z,x), r=Math.hypot(x,z), edge=99+5*Math.sin(a*3)+4*Math.cos(a*5)+2*Math.sin(a*8);
  const coast=Math.max(0,Math.min(1,(edge-r)/24));
  const hill=(cx,cz,h,w)=>h*Math.exp(-((x-cx)**2+(z-cz)**2)/w);
  const terrain=4.8+1.55*Math.sin(x*.075)*Math.cos(z*.09)+hill(-34,-35,24,540)+hill(36,-38,19,410)+hill(-39,35,12,460)+hill(3,-51,7,320)+hill(56,6,6,260);
@@ -9,10 +9,11 @@ function rawHeight(x,z){
  return -2.1+coast*(terrain-ravine+.75*Math.sin(x*.21+z*.1)*Math.sin(z*.16));
 }
 export function random(seed=141){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+export const expeditions=[{id:'ocean',name:'Diamond Atoll',x:165,z:15,r:38,base:0,spawn:{x:165,z:38}},{id:'sky',name:'Cloud Citadel',x:-160,z:-115,r:34,base:43,spawn:{x:-160,z:-94}},{id:'paradise',name:'Kailano Paradise',x:157,z:-141,r:43,base:0,spawn:{x:157,z:-115}}];
 export const huts=[{x:31,z:13,c:0xdca36d},{x:45,z:19,c:0xe3bd84},{x:30,z:28,c:0x82a9a0},{x:-25,z:20,c:0xc6a475},{x:12,z:66,c:0xcfaa79},{x:22,z:69,c:0xbda47e},{x:-41,z:-19,c:0x9f9a77},{x:44,z:-24,c:0xd8a16c}];
 export const ruins=[{x:-19,z:-47},{x:11,z:-30},{x:-53,z:23},{x:48,z:41}];
 export const caves=[{id:'cave0',name:'Moonstone Grotto',x:-57,z:-43,level:3},{id:'cave1',name:'Sunken Crystal Cavern',x:53,z:-35,level:5}];
-export function height(x,z){let y=rawHeight(x,z);for(const h of huts){const d=Math.max(Math.abs(x-h.x),Math.abs(z-h.z));if(d<8){const t=Math.max(0,Math.min(1,(8-d)/3.8));y+=(rawHeight(h.x,h.z)-y)*t*t*(3-2*t)}}for(const h of ruins){const d=Math.max(Math.abs(x-h.x),Math.abs(z-h.z));if(d<7){const t=Math.max(0,Math.min(1,(7-d)/3.3));y+=(rawHeight(h.x,h.z)-y)*t*t*(3-2*t)}}for(const c of caves){const d=Math.max(Math.abs(x-c.x),Math.abs(z-c.z));if(d<8){const t=Math.min(1,(8-d)/3);y+=(rawHeight(c.x,c.z)-y)*t*t*(3-2*t)}}return y}
+export function height(x,z){const island=expeditions.find(q=>Math.hypot(x-q.x,z-q.z)<q.r+5);if(island){const dx=x-island.x,dz=z-island.z,r=Math.hypot(dx,dz),t=Math.max(0,Math.min(1,(island.r-r)/8));return island.base-1.8+t*(4.3+2.3*Math.sin(dx*.13)*Math.cos(dz*.11)+5*Math.exp(-((dx+9)**2+(dz+10)**2)/170))}let y=rawHeight(x,z);for(const h of huts){const d=Math.max(Math.abs(x-h.x),Math.abs(z-h.z));if(d<8){const t=Math.max(0,Math.min(1,(8-d)/3.8));y+=(rawHeight(h.x,h.z)-y)*t*t*(3-2*t)}}for(const h of ruins){const d=Math.max(Math.abs(x-h.x),Math.abs(z-h.z));if(d<7){const t=Math.max(0,Math.min(1,(7-d)/3.3));y+=(rawHeight(h.x,h.z)-y)*t*t*(3-2*t)}}for(const c of caves){const d=Math.max(Math.abs(x-c.x),Math.abs(z-c.z));if(d<8){const t=Math.min(1,(8-d)/3);y+=(rawHeight(c.x,c.z)-y)*t*t*(3-2*t)}}return y}
 export const trails=[[{x:0,z:12},{x:12,z:17},{x:24,z:16},{x:31,z:17},{x:43,z:22},{x:46,z:37},{x:28,z:55},{x:15,z:65}],[{x:0,z:12},{x:-12,z:14},{x:-25,z:23},{x:-41,z:26},{x:-53,z:27}],[{x:0,z:12},{x:3,z:-1},{x:8,z:-17},{x:12,z:-25},{x:14,z:-38},{x:1,z:-48},{x:-18,z:-43}],[{x:12,z:-25},{x:25,z:-19},{x:39,z:-19},{x:44,z:-20}]];
 export function trailDistance(x,z){let d=1e4;for(const path of trails)for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)));d=Math.min(d,Math.hypot(x-a.x-t*dx,z-a.z-t*dz))}return d}
 export const regions=[{name:'Coconut Cove',x:17,z:65},{name:'Sunset Village',x:35,z:20},{name:'Fernwood Jungle',x:-28,z:20},{name:'Cloudpeak Ridge',x:-34,z:-35},{name:'Old Temple',x:11,z:-30},{name:'Emerald Highlands',x:36,z:-38},{name:'Coral Strand',x:53,z:47},{name:'Tidewater Valley',x:0,z:12}];
@@ -43,7 +44,19 @@ export const recipes={
  meal:{name:'Cooked meal',category:'Supplies',icon:'chest',cost:{food:2,wood:1},output:{meal:1},station:'campfire',desc:'Restore more hunger than raw island food. Requires a nearby campfire.'},
  bandage:{name:'First aid wrap',category:'Supplies',icon:'rope',cost:{cloth:2},output:{bandage:1},desc:'Restores health when used.'},
  repairKit:{name:'Repair kit',category:'Supplies',icon:'hammer',cost:{planks:2,brick:1},output:{repairKit:1},desc:'Restores a damaged building piece.'},
- cavePass:{name:'Cave explorer kit',category:'Tools',icon:'chest',cost:{rope:2,metal:2,cloth:1},flag:'cavePass',desc:'Unlocks cave access at level 3.'}
+ cavePass:{name:'Cave explorer kit',category:'Tools',icon:'chest',cost:{rope:4,metal:8,cloth:3},flag:'cavePass',requires:'metalPick',station:'workbench',desc:'Craft at a workbench after obtaining the metal pickaxe. Complete camp and collection challenges to enter the caves.'},
+ goldAxe:{name:'Golden axe',category:'Tools',icon:'axe',cost:{gold:12,wood:6,metal:4},tier:4,desc:'Rare cave-tier tool. Increases wood yield.'},
+ diamondAxe:{name:'Diamond axe',category:'Tools',icon:'axe',cost:{diamond:12,gold:5,wood:6},tier:5,desc:'Atoll-tier harvesting tool.'},
+ goldPick:{name:'Golden pickaxe',category:'Tools',icon:'hammer',cost:{gold:10,metal:5,wood:4},flag:'goldPick',requires:'metalPick',desc:'Collect diamond deposits on the advanced island.'},
+ diamondPick:{name:'Diamond pickaxe',category:'Tools',icon:'hammer',cost:{diamond:10,gold:6,wood:4},flag:'diamondPick',requires:'goldPick',desc:'Unlocks sky crystals.'},
+ nails:{name:'Fasteners',category:'Materials',icon:'chest',cost:{metal:2},output:{nails:5},desc:'Used for advanced construction and ship upgrades.'},
+ canvas:{name:'Sailcloth',category:'Materials',icon:'planks',cost:{cloth:3,rope:2},output:{canvas:2},desc:'Crafted fabric for ocean voyages.'},
+ raftKit:{name:'Voyage raft kit',category:'Expedition',icon:'floor',cost:{planks:24,rope:12,canvas:6,nails:10,gold:12},flag:'raftKit',station:'workbench',desc:'After clearing both caves, craft this kit and visit the harbor to unlock ocean travel.'},
+ compass:{name:'Island compass',category:'Expedition',icon:'chest',cost:{metal:6,crystal:4,gold:3},flag:'compass',desc:'Required to navigate to Diamond Atoll.'},
+ skyKey:{name:'Sky beacon',category:'Expedition',icon:'chest',cost:{diamond:18,gold:12,crystal:12,canvas:4},flag:'skyKey',requires:'diamondPick',desc:'Earn the atoll challenges and activate the sky gate.'},
+ paradiseKey:{name:'Paradise compass',category:'Expedition',icon:'chest',cost:{skyCrystal:18,diamond:12,gold:12},flag:'paradiseKey',requires:'skyKey',desc:'Complete the sky trials and use the paradise gate.'},
+ trailMeal:{name:'Expedition ration',category:'Supplies',icon:'chest',cost:{meal:2,food:3},output:{ration:2},desc:'Packaged meals for the voyage challenges.'},
+ flask:{name:'Water flask',category:'Supplies',icon:'chest',cost:{water:3,cloth:1},output:{flask:2},desc:'Portable water supplies. Required for ocean voyages.'}
 };
 export const pieces={
  foundation:{name:'Foundation',category:'Structure',icon:'floor',cost:{wood:5}},
@@ -61,7 +74,7 @@ export const pieces={
  workbench:{name:'Workbench',category:'Furniture',icon:'table',cost:{planks:6,stone:2}},
  lantern:{name:'Lantern',category:'Furniture',icon:'chest',cost:{metal:2,rope:1}},
  rug:{name:'Woven rug',category:'Furniture',icon:'floor',cost:{fiber:5,rope:1}},
- reinforcedWall:{name:'Reinforced stone wall',category:'Structure',icon:'wall',cost:{brick:4,wood:2}},
+ reinforcedWall:{name:'Reinforced stone wall',category:'Structure',icon:'wall',cost:{brick:4,wood:2,nails:1}},
  crystalLamp:{name:'Crystal lamp',category:'Furniture',icon:'chest',cost:{crystal:2,planks:2,metal:1}},
  crate:{name:'Decorative supply crate',category:'Furniture',icon:'chest',cost:{planks:3}}
 };
@@ -70,7 +83,7 @@ export const tile=3;
 export function canAfford(stock,cost){return Object.entries(cost).every(([k,n])=>(stock[k]||0)>=n)}
 export function spend(stock,cost){for(const [k,n] of Object.entries(cost))stock[k]-=n}
 export function placement(builds,kind,x,z,side){
- if(!Object.hasOwn(pieces,kind)||!Number.isInteger(side)||side<0||side>3||![x,z].every(Number.isFinite)||Math.abs(x%tile)>0.001||Math.abs(z%tile)>0.001||Math.hypot(x,z)>78)return null;
+ if(!Object.hasOwn(pieces,kind)||!Number.isInteger(side)||side<0||side>3||![x,z].every(Number.isFinite)||Math.abs(x%tile)>0.001||Math.abs(z%tile)>0.001||Math.hypot(x,z)>85)return null;
  const base=builds.find(b=>b.kind==='foundation'&&b.x===x&&b.z===z);
  if(kind==='foundation'){
  if(base||blocked(x,z,'survival')||caves.some(c=>Math.hypot(c.x-x,c.z-z)<8)||height(x,z)<.7||nodes.some(n=>Math.hypot(x-n.x,z-n.z)<1.8))return null;
@@ -94,3 +107,26 @@ export function wallAt(builds,x,z){for(const b of builds){if(!['wall','doorway',
 export function caveBlocked(x,z,unlocked=[]){for(const c of caves){const dx=x-c.x,dz=z-c.z;if(Math.abs(dx)<4.1&&Math.abs(dz)<5.1){if(Math.abs(dx)>2.8||dz< -3.8)return true;if(!unlocked.includes(c.id)&&dz<3.8&&dz>2.7)return true}}return false}
 export const wildlife=[{id:'a0',x:17,z:32},{id:'a1',x:-20,z:40},{id:'a2',x:36,z:-6},{id:'a3',x:-37,z:-4}];
 export function recipeReady(r,p,stock,builds){return !(r.flag&&p[r.flag]||r.tier&&p.tier!==r.tier-1||r.requires&&!p[r.requires]||r.station&&!builds.some(b=>b.kind===r.station&&Math.hypot(b.x-p.x,b.z-p.z)<6))&&canAfford(stock,r.cost)}
+
+export const mainLimit=101;
+export function zoneAt(x,z){if(Math.hypot(x,z)<=mainLimit)return 'main';const q=expeditions.find(a=>Math.hypot(x-a.x,z-a.z)<=a.r-1);return q?.id||null}
+export const voyagePorts=[{id:'harbor',zone:'main',dest:'ocean',x:9,z:78,label:'Voyage to Diamond Atoll'},{id:'atollHome',zone:'ocean',dest:'main',x:165,z:38,label:'Return to main island'},{id:'skyGate',zone:'ocean',dest:'sky',x:165,z:-5,label:'Ascend to Cloud Citadel'},{id:'skyHome',zone:'sky',dest:'ocean',x:-160,z:-94,label:'Return to Diamond Atoll'},{id:'paradiseGate',zone:'sky',dest:'paradise',x:-160,z:-133,label:'Unlock Kailano Paradise'},{id:'paradiseHome',zone:'paradise',dest:'main',x:157,z:-115,label:'Return to main island'}];
+export const rareNodes=expeditions.flatMap(q=>Array.from({length:q.id==='paradise'?16:12},(_,i)=>{const a=i*2.39996,r=9+(i%4)*5;return{id:q.id+'n'+i,type:q.id==='ocean'?'diamond':q.id==='sky'?'skyCrystal':['wood','stone','metal','food','gold','diamond','crystal','skyCrystal'][i%8],x:q.x+Math.cos(a)*r,z:q.z+Math.sin(a)*r,zone:q.id}}));
+export const trials=[{id:'atoll0',zone:'ocean',x:153,z:2,label:'Atoll shrine I'},{id:'atoll1',zone:'ocean',x:183,z:4,label:'Atoll shrine II'},{id:'atoll2',zone:'ocean',x:165,z:26,label:'Atoll shrine III'},{id:'sky0',zone:'sky',x:-176,z:-117,label:'Cloud trial I'},{id:'sky1',zone:'sky',x:-145,z:-123,label:'Cloud trial II'},{id:'sky2',zone:'sky',x:-157,z:-101,label:'Cloud trial III'}];
+export const rides=[{id:'pad0',type:'pad',x:10,z:1,toX:10,toZ:-16,duration:1450,arc:10},{id:'pad1',type:'pad',x:27,z:39,toX:14,toZ:28,duration:1450,arc:9},{id:'pad2',type:'pad',x:-37,z:11,toX:-23,toZ:4,duration:1450,arc:9},{id:'zip0',type:'zip',x:-32,z:-27,toX:-10,toZ:3,duration:2600,arc:4},{id:'zip1',type:'zip',x:31,z:-33,toX:12,toZ:-11,duration:2400,arc:3},{id:'zip2',type:'zip',x:-35,z:26,toX:-9,toZ:39,duration:2300,arc:3}];
+export const coverSpots=Array.from({length:22},(_,i)=>{const a=i*2.39996,r=16+(i%5)*10;return{x:Math.cos(a)*r,z:Math.sin(a)*r}}).filter(p=>!blocked(p.x,p.z,'battle')&&!chests.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<4)&&!rides.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<4||Math.hypot(c.toX-p.x,c.toZ-p.z)<4)&&Math.hypot(p.x,p.z-12)>7);
+export function coverBlocked(x,z){return coverSpots.some(p=>Math.abs(x-p.x)<1.5&&Math.abs(z-p.z)<.65)}
+export const lootTable=[{name:'Bubble tagger',type:'tagger'},{name:'Shield cell',type:'shield'},{name:'Snack pack',type:'heal'},{name:'Dash token',type:'dash'},{name:'Treasure medal',type:'score'},{name:'Shield cell',type:'shield'}];
+export function challengeList(r){const c=r.challenge||{},b=r.builds||[],done=r.trials||[];return [
+ {id:'wood',name:'Gather 30 wood',value:c.wood||0,goal:30},
+ {id:'stone',name:'Gather 24 stone',value:c.stone||0,goal:24},
+ {id:'metal',name:'Gather 24 metal',value:c.metal||0,goal:24},
+ {id:'camp',name:'Build six pieces including a bed, purifier and workbench',value:Math.min(3,b.filter(x=>['bed','purifier','workbench'].includes(x.kind)).reduce((s,x)=>s.add(x.kind),new Set()).size)+(b.length>=6?1:0),goal:4},
+ {id:'caves',name:'Open both caves',value:r.caves.length,goal:2},
+ {id:'gold',name:'Collect 30 cave gold',value:c.gold||0,goal:30},
+ {id:'atoll',name:'Activate three atoll shrines',value:done.filter(x=>x.startsWith('atoll')).length,goal:3},
+ {id:'diamond',name:'Collect 40 diamonds',value:c.diamond||0,goal:40},
+ {id:'sky',name:'Activate three cloud trials',value:done.filter(x=>x.startsWith('sky')).length,goal:3},
+ {id:'skyCrystal',name:'Collect 40 sky crystals',value:c.skyCrystal||0,goal:40}
+ ]}
+export function challengeDone(r,ids){return challengeList(r).filter(q=>ids.includes(q.id)).every(q=>q.value>=q.goal)}
