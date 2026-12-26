@@ -35,3 +35,5 @@ Sky and Paradise tools, challenge-gated age table kits, and optional synthesized
 0.10 client: Continue-world buttons, callsigns and teammate labels, public world discovery, recipe search, story journal, FPS and ping, lightweight rain and fog effects, shared chests. Integration test now covers rejoining with a private token. Free Render disk remains ephemeral.
 
 The journal includes a live schematic island map and crew markers. Fishing has a separate interaction spot from ocean travel. Manual saves are rate-limited. The four quality presets are resolution/shadow settings, not a measured 60 FPS guarantee.
+
+0.11 Foundation: server-owned four-member parties, leader mode selection, readiness, synchronized launch, survival public quick join, stable rejoin credentials, host building permissions and owner-only demolition. Battle remains arcade free-for-all. Stamina is a lightweight sprint resource. No external account or social platform is required.

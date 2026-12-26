@@ -131,7 +131,7 @@ export function challengeList(r){const c=r.challenge||{},b=r.builds||[],done=r.t
  ]}
 export function challengeDone(r,ids){return challengeList(r).filter(q=>ids.includes(q.id)).every(q=>q.value>=q.goal)}
 
-export const ageNames=['Wood','Stone','Metal','Gold','Diamond','Sky','Paradise'];
+export const ageNames=['Wood','Stone','Iron','Gold','Diamond','Sky','Paradise'];
 export const ageTables=['woodTable','stoneTable','workbench','goldTable','diamondTable','skyTable','paradiseTable'];
 const kitNames=['Wood crafting table','Stone crafting table','Metal workbench','Gold crafting table','Diamond crafting table','Sky crafting table','Paradise crafting table'];
 const kitCosts=[{wood:8},{wood:12,stone:16},{planks:8,metal:12,brick:4},{gold:12,metal:8,crystal:4},{diamond:12,gold:8,planks:8},{skyCrystal:12,diamond:8,gold:6},{skyCrystal:20,diamond:20,gold:20}];
