@@ -29,3 +29,5 @@ Version 0.3 adds layered ridges, flattened village sites, dirt trails, terrain g
 0.9 Age of Discovery: timed harvesting, personal 36-stack backpacks, private station deposits, player-owned chest storage and upgrades, seven age-specific crafting tables, new stations, roaming cartoon wildlife, waterfall cave, portable torch light and UI. Buildings can be placed in all active zones. Existing battle interactions remain separate. Ocean travel uses guided raft/boat voyages rather than free steering. Worlds/inventories are temporary. Browser playtest still required.
 
 Sky and Paradise tools, challenge-gated age table kits, and optional synthesized ambient water/wind audio are included. Sound starts only after clicking Sound off to turn it on.
+
+0.10: survival world snapshots every 15 seconds and on leave, private rejoin tokens stored in browser, optional public room list, crew supply chests, six story clues, weather, fishing and backpack upgrades. Render free instances use ephemeral storage; set KAILANO_SAVE_PATH to a mounted persistent disk to retain data across instance replacement. Do not put saves under public/ or commit them.

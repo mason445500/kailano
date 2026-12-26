@@ -170,3 +170,18 @@ Object.assign(recipes,{
  paradisePick:{name:'Paradise pickaxe',category:'Tools',icon:'hammer',cost:{skyCrystal:18,diamond:16,gold:12},flag:'paradisePick',requires:'skyPick',station:'paradiseTable',desc:'Final mineral tool tier. Automatically equips.'}
 });
 export function recipeGate(key,r){const c=r.challenge||{},unlocked=r.unlocked||[];switch(key){case 'stoneTableKit':return c.wood>=30?'':'Gather 30 wood as a crew';case 'workbenchKit':return c.stone>=24?'':'Gather 24 stone as a crew';case 'goldTableKit':return r.caves?.includes('cave0')&&c.gold>=12?'':'Open Moonstone Grotto and collect 12 gold';case 'diamondTableKit':return unlocked.includes('ocean')&&c.diamond>=12?'':'Reach Diamond Atoll and gather 12 diamonds';case 'skyTableKit':return unlocked.includes('sky')&&c.skyCrystal>=12?'':'Reach Cloud Citadel and collect 12 sky crystals';case 'paradiseTableKit':return unlocked.includes('paradise')?'':'Complete cloud trials and reach Paradise';default:return ''}}
+
+export const callsigns=['Explorer','Cove Scout','Jungle Ranger','Sky Voyager','Harbor Pilot','Trailblazer','Moon Keeper','Coral Seeker'];
+export const loreSites=[
+ {id:'l0',zone:'main',x:11,z:-30,title:'The First Landing',text:'The ancient crew left a record of seven workshops. Wood and stone were only the beginning. Their next clue lies in the western ruins.',reward:{wood:8,food:3}},
+ {id:'l1',zone:'main',x:-53,z:23,title:'The Tidekeepers',text:'The builders learned to read the tides. Their map points toward a waterfall that hides Moonstone Grotto.',reward:{rope:3,cloth:2}},
+ {id:'l2',zone:'main',x:-57,z:-45,title:'The Golden Passage',text:'Beyond the waterfall, a golden inscription describes two cave keys and a compass that can find Diamond Atoll.',reward:{gold:4,crystal:2}},
+ {id:'l3',zone:'ocean',x:153,z:2,title:'The Three Shrines',text:'Only a crew that completes the three trials may ascend to the sky.',reward:{diamond:4}},
+ {id:'l4',zone:'sky',x:-176,z:-117,title:'The Last Horizon',text:'Three cloud trials and a compass reveal the final passage to Paradise.',reward:{skyCrystal:4}},
+ {id:'l5',zone:'paradise',x:157,z:-115,title:'The Lost Civilization',text:'Paradise was the home the ancient explorers built together. Your crew has rediscovered it.',reward:{gold:8,diamond:8,skyCrystal:8}}
+];
+export function nextLore(r){return loreSites.find(q=>!(r.lore||[]).includes(q.id))}
+export function weatherFor(day,cycle,night){const n=(day*13+Math.floor((night?180-cycle:480-cycle)/95))%7;return n===2?'Rain':n===4?'Fog':n===5?'Storm':'Clear'}
+Object.assign(recipes,{explorerPack:{name:'Explorer backpack',category:'Supplies',icon:'chest',cost:{cloth:6,rope:4,planks:3},flag:'explorerPack',station:'stoneTable',desc:'Adds 18 inventory stacks to your personal backpack.'},fishingRod:{name:'Island fishing kit',category:'Tools',icon:'hammer',cost:{wood:4,rope:2},flag:'fishingRod',station:'woodTable',desc:'Collect in-game fish food at the harbor.'}});
+export const fishingSpot={x:9,z:78};
+pieces.sharedChest={name:'Crew supply chest',category:'Furniture',icon:'chest',cost:{planks:8,metal:2},desc:'Shared storage for everyone in your crew.'};furnishings.push('sharedChest');
