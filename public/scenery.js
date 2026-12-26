@@ -32,6 +32,9 @@ export function decorate(scene){const houseScene=new T.Group();scene.add(houseSc
  else{let scale=.55+rng()*.7;for(let j=0;j<5;j++)put(leaf,j%2?0x3b8748:0x7dae47,x,y+.07,z,scale*.6,scale*.6,scale,0,j*1.26,0,false)}
  }
  for(let i=0;i<2200;i++){let a=rng()*6.28,r=Math.sqrt(rng())*84,x=Math.cos(a)*r,z=Math.sin(a)*r,y=ground(x,z);if(y<1.1||trailDistance(x,z)<1.7||blocked(x,z)||huts.some(h=>Math.hypot(x-h.x,z-h.z)<4))continue;let s=.18+rng()*.36;for(let j=0;j<3;j++)put(leaf,i%3?0x6f9e40:0x92b952,x,y+.025,z,s*.38,s*1.1,s*.65,.9,j*2.1,0,false);if(i%17===0)put(ball,0xf3d96e,x,y+.25,z,.09,.09,.09,0,0,0,false)}
+ // Clustered undergrowth and flowers, instanced into existing spatial batches.
+ for(let i=0;i<210;i++){const a=rng()*6.283,r=22+rng()*60,x=Math.cos(a)*r,z=Math.sin(a)*r,y=ground(x,z);if(y<1.5||blocked(x,z)||huts.some(h=>Math.hypot(x-h.x,z-h.z)<6)||ruins.some(h=>Math.hypot(x-h.x,z-h.z)<4)||nodes.some(n=>Math.hypot(n.x-x,n.z-z)<1.2))continue;for(let j=0;j<3;j++){const t=j*2.1;put(ball,j%2?0x367b45:0x4a934c,x+Math.cos(t)*.4,y+.36,z+Math.sin(t)*.4,.48,.45,.48,0,t,0,false)}if(i%3===0)for(let j=0;j<3;j++){let t=j*2.1;put(trunk,0x729b4c,x+Math.cos(t)*.6,y+.31,z+Math.sin(t)*.6,.035,.62,.035,0,0,0,false);put(ball,i%2?0xe5a3ac:0xf1c65c,x+Math.cos(t)*.6,y+.65,z+Math.sin(t)*.6,.14,.09,.14,0,0,0,false)}}
+ for(const r of ruins){const y=ground(r.x,r.z);for(let i=0;i<12;i++){const x=r.x+(i%6-2.5)*.7,z=r.z-3.45,dy=1.1+(i%4)*.57;put(leaf,0x397746,x,y+dy,z,.55,.65,.55,1.2,i%2?0:3.14,0,false)}}
  // Harbor details and fishing boats.
  for(let i=0;i<17;i++){let z=78+i*.85;put(box,boards,9,.75,z,4,.24,.79);if(i%4===0)for(let x of [7.2,10.8]){put(trunk,wood,x,-.35,z,.19,2.8,.19);put(box,wood,x,1.25,z,.22,.8,.22)}}
  for(let i=0;i<3;i++){let x=15+i*4.5,z=91+i*2;put(rock,0x976037,x,.05,z,1.35,.5,2.5,0,.18,0);put(box,0xd2a574,x,.37,z,1.1,.1,2.4);put(box,wood,x,.8,z,.13,1.1,.13);put(box,0xe5d6af,x+.45,1.25,z,.92,.9,.06,0,.12,.2)}
