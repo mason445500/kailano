@@ -2,6 +2,7 @@
 import * as T from '/three/three.module.js';
 import {height,nodes,chests,spawn,random,blocked,outfits,skinTones,hairColors,normalizeLook,trailDistance,regions} from './world.js';
 import {groundTexture,atmosphere,landmark} from './depth.js';
+import {coast} from './coast.js';
 import {decorate,ocean} from './scenery.js';
 const $=id=>document.getElementById(id), socket=io();
 let active=false, state=null, code='', id='', self=null, mode='survival', near=null, yaw=0,pitch=.27, jump=0,vy=0,rot=0,send=0;
@@ -16,7 +17,7 @@ function mesh(g,c,x,y,z,sx=1,sy=1,sz=1,parent=scene){const m=new T.Mesh(g,mat(c)
 const land=new T.PlaneGeometry(230,230,210,210);land.rotateX(-Math.PI/2);const v=land.attributes.position,colors=[];const col=new T.Color();
 for(let i=0;i<v.count;i++){const x=v.getX(i),z=v.getZ(i),y=height(x,z);v.setY(i,y);const slope=Math.max(Math.abs(height(x+.8,z)-height(x-.8,z)),Math.abs(height(x,z+.8)-height(x,z-.8)));col.set(y<.65?0xe8cb8e:y<1.7?0xd3bb79:slope>.92&&y>7?0x8d9382:y>13?0x78924e:0x69a447);const path=trailDistance(x,z);if(y>1.2&&path<3.2)col.lerp(new T.Color(0xb59a66),Math.max(0,Math.min(.9,(3.2-path)/1.3)));col.multiplyScalar(.92+.11*Math.sin(x*.25)*Math.cos(z*.28)+.05*Math.sin(z*.9+x*.5));colors.push(col.r,col.g,col.b)}
 land.setAttribute('color',new T.Float32BufferAttribute(colors,3));land.computeVertexNormals();const terrain=new T.Mesh(land,new T.MeshStandardMaterial({vertexColors:true,roughness:1,map:groundTexture()}));terrain.receiveShadow=true;terrain.castShadow=true;scene.add(terrain);
-const waterTime=ocean(scene);decorate(scene);landmark(scene);
+const waterTime=ocean(scene);decorate(scene);landmark(scene);coast(scene);
 const rng=random(23), items=new Map();
 function tree(n){const g=new T.Group();g.position.set(n.x,height(n.x,n.z),n.z);scene.add(g);let h=4+rng()*3;mesh(cyl,0x956c43,0,h/2,0,.34,h,.34,g).rotation.z=.08;for(let i=0;i<5;i++){let a=i*Math.PI*2/5;const branch=mesh(cyl,0x88613d,Math.cos(a)*.55,h*.73,Math.sin(a)*.55,.14,1.8,.14,g);branch.rotation.z=Math.sin(a)*.75;branch.rotation.x=Math.cos(a)*.75;const leaf=mesh(sphere,i%2?0x397f45:0x64a747,Math.cos(a)*1.1,h,Math.sin(a)*1.1,1.55,1.05,1.45,g);leaf.rotation.y=a;}mesh(sphere,0x509b46,0,h+.85,0,1.35,1.05,1.35,g);return g}
 for(const n of nodes){let g;if(n.type==='wood')g=tree(n);else{g=new T.Group();g.position.set(n.x,height(n.x,n.z),n.z);scene.add(g);if(n.type==='stone'){mesh(sphere,0x8496a0,0,.65,0,1.15,.9,.95,g);mesh(sphere,0x9eaaa7,.8,.3,.3,.6,.5,.6,g)}else{mesh(sphere,0x3b9352,0,.55,0,.9,.7,.8,g);for(let i=0;i<4;i++)mesh(sphere,0xeeb24c,Math.cos(i*1.6)*.7,.8,Math.sin(i*1.6)*.6,.17,.17,.17,g)}}items.set(n.id,g)}

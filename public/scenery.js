@@ -36,8 +36,26 @@ export function decorate(scene){
  for(let i=0;i<3;i++){let x=15+i*4.5,z=91+i*2;put(rock,0x976037,x,.05,z,1.35,.5,2.5,0,.18,0);put(box,0xd2a574,x,.37,z,1.1,.1,2.4);put(box,wood,x,.8,z,.13,1.1,.13);put(box,0xe5d6af,x+.45,1.25,z,.92,.9,.06,0,.12,.2)}
  b.finish();
 }
+
 export function ocean(scene){
- const uniforms={time:{value:0}};
- const material=new T.ShaderMaterial({uniforms,vertexShader:'varying vec2 vP; void main(){vec4 p=modelMatrix*vec4(position,1.);vP=p.xz;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:'varying vec2 vP; uniform float time; void main(){float r=length(vP);float shallow=1.-smoothstep(77.,112.,r);vec3 c=mix(vec3(.025,.37,.52),vec3(.20,.77,.72),shallow);float w=sin(vP.x*.45+vP.y*.24+time*.75)*sin(vP.y*.52-vP.x*.17-time*.55);float ripple=smoothstep(.73,.99,w);c+=ripple*.12;float foam=smoothstep(.94,.99,sin(vP.x*.33+vP.y*.62+time*.5))*shallow*.15;c+=foam;gl_FragColor=vec4(c,1.); }'});
- const m=new T.Mesh(new T.PlaneGeometry(1000,1000),material);m.rotation.x=-Math.PI/2;m.position.y=-.15;scene.add(m);return uniforms.time;
+ const uniforms={time:{value:0},fogColor:{value:new T.Color(0xb6d5cf)}};
+ const material=new T.ShaderMaterial({uniforms,vertexShader:`
+ varying vec3 vP; varying float vDepth; uniform float time;
+ void main(){vec4 p=modelMatrix*vec4(position,1.);float r=length(p.xz);float deep=smoothstep(80.,115.,r);p.y+=deep*(sin(p.x*.18+p.z*.12+time)*.17+sin(p.z*.38-p.x*.12-time*.8)*.06);vP=p.xyz;vec4 eye=viewMatrix*p;vDepth=-eye.z;gl_Position=projectionMatrix*eye;}`,
+ fragmentShader:`
+ varying vec3 vP; varying float vDepth; uniform float time; uniform vec3 fogColor;
+ void main(){vec2 p=vP.xz;float r=length(p);float shallow=1.-smoothstep(76.,112.,r);
+ float a=sin(p.x*.29+p.y*.15+time*.9),b=sin(p.y*.38-p.x*.11-time*.7),d=sin(p.x*.95+p.y*.78+time*1.15);
+ vec3 normal=normalize(vec3(-.10*cos(p.x*.29+p.y*.15+time*.9)-.05*d,1.,-.14*cos(p.y*.38-p.x*.11-time*.7)));
+ vec3 view=normalize(cameraPosition-vP);float fresnel=pow(1.-max(0.,dot(view,normal)),3.);
+ vec3 c=mix(vec3(.015,.20,.32),vec3(.08,.53,.48),shallow);c=mix(c,vec3(.43,.67,.69),fresnel*.48);
+ vec3 halfV=normalize(view+normalize(vec3(-.65,.48,.43)));float glint=pow(max(0.,dot(normal,halfV)),95.);
+ c+=vec3(.85,.76,.49)*glint*.72;
+ float ripple=smoothstep(.77,.99,a*b)*(.07+.045*shallow);c+=vec3(.65,.94,.90)*ripple;
+ float shore=exp(-pow((r-88.+4.*sin(atan(p.y,p.x)*3.))/7.,2.));float foam=smoothstep(.84,.99,sin(p.x*.25+p.y*.39+time*.8));c+=vec3(.70,.88,.80)*foam*shore*.26;
+ c=mix(c,fogColor,smoothstep(55.,220.,vDepth));gl_FragColor=vec4(c,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`});
+ const m=new T.Mesh(new T.PlaneGeometry(1000,1000,140,140),material);m.rotation.x=-Math.PI/2;m.position.y=-.15;scene.add(m);return uniforms.time;
 }
