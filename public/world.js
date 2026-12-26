@@ -21,7 +21,7 @@ export const rocks=[{x:-12,z:-23},{x:21,z:-12},{x:-48,z:-39},{x:57,z:-13},{x:-31
 export function blocked(x,z,mode='battle'){return (mode==='battle'&&huts.some(h=>Math.abs(x-h.x)<3.5&&Math.abs(z-h.z)<3.2&&(Math.abs(x-h.x)>2.4||z<h.z-2.05||z>h.z+2.05&&Math.abs(x-h.x)>1.1)))||rocks.some(r=>Math.hypot(x-r.x,z-r.z)<2.25)||ruins.some(r=>Math.abs(x-r.x)<3.5&&Math.abs(z-r.z)<3.5&&(Math.abs(x-r.x)>2.45||z<r.z-2.45))}
 const rng=random(), clear=(x,z)=>!huts.some(h=>Math.hypot(x-h.x,z-h.z)<8)&&!ruins.some(h=>Math.hypot(x-h.x,z-h.z)<5)&&!rocks.some(h=>Math.hypot(x-h.x,z-h.z)<5)&&Math.hypot(x,z-12)>8&&trailDistance(x,z)>2.6;
 export const nodes=[];
-for(let i=0;i<190;i++){let a=rng()*Math.PI*2,r=12+Math.sqrt(rng())*68,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!clear(x,z)||height(x,z)<.75)continue;nodes.push({id:'n'+i,type:i%11===0?'metal':i%5===0?'stone':i%7===0?'food':'wood',x,z});}
+for(let i=0;i<255;i++){let a=rng()*Math.PI*2,r=12+Math.sqrt(rng())*68,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!clear(x,z)||height(x,z)<.75)continue;nodes.push({id:'n'+i,type:i%11===0?'metal':i%5===0?'stone':i%13===0?'clay':i%17===0?'herb':i%7===0?'food':i%19===0?'fiber':'wood',x,z});}
 export const chests=[...huts.map(h=>({x:h.x-1.65,z:h.z-1.3})),...ruins.map(r=>({x:r.x+1.2,z:r.z-1.6})),...rocks.map(r=>({x:r.x+3.2,z:r.z-1.8}))].map((n,i)=>({...n,id:'c'+i,type:'chest'}));
 export const spawn={x:0,z:12};
 export const outfits=[{name:'Island explorer',shirt:0x258e83,pants:0x535748,gear:0xb38c53},{name:'Sunset scout',shirt:0xd76541,pants:0x374c60,gear:0xe8b65b},{name:'Harbor captain',shirt:0x3d659d,pants:0xddd2aa,gear:0x493d32},{name:'Jungle ranger',shirt:0x748c42,pants:0x454a38,gear:0x8e673d},{name:'Storm runner',shirt:0x614c83,pants:0x262f42,gear:0x90d3d6},{name:'Beach adventurer',shirt:0xe1b643,pants:0x526d89,gear:0xc47f55}];
@@ -78,15 +78,15 @@ export const pieces={
  crystalLamp:{name:'Crystal lamp',category:'Furniture',icon:'chest',cost:{crystal:2,planks:2,metal:1}},
  crate:{name:'Decorative supply crate',category:'Furniture',icon:'chest',cost:{planks:3}}
 };
-export const furnishings=['bed','table','bench','chest','purifier','campfire','garden','workbench','lantern','rug','crystalLamp','crate'];
+export const furnishings=['bed','table','bench','chest','purifier','campfire','garden','workbench','lantern','rug','crystalLamp','crate','woodTable','stoneTable','goldTable','diamondTable','skyTable','paradiseTable','furnace','grill','torchPost','largeChest','rainCollector','flowerPlanter','boatDock'];
 export const tile=3;
 export function canAfford(stock,cost){return Object.entries(cost).every(([k,n])=>(stock[k]||0)>=n)}
 export function spend(stock,cost){for(const [k,n] of Object.entries(cost))stock[k]-=n}
 export function placement(builds,kind,x,z,side){
- if(!Object.hasOwn(pieces,kind)||!Number.isInteger(side)||side<0||side>3||![x,z].every(Number.isFinite)||Math.abs(x%tile)>0.001||Math.abs(z%tile)>0.001||Math.hypot(x,z)>85)return null;
+ if(!Object.hasOwn(pieces,kind)||!Number.isInteger(side)||side<0||side>3||![x,z].every(Number.isFinite)||Math.abs(x%tile)>0.001||Math.abs(z%tile)>0.001||!zoneAt(x,z)||zoneAt(x,z)==='main'&&Math.hypot(x,z)>85)return null;
  const base=builds.find(b=>b.kind==='foundation'&&b.x===x&&b.z===z);
  if(kind==='foundation'){
- if(base||blocked(x,z,'survival')||caves.some(c=>Math.hypot(c.x-x,c.z-z)<8)||height(x,z)<.7||nodes.some(n=>Math.hypot(x-n.x,z-n.z)<1.8))return null;
+ if(base||blocked(x,z,'survival')||caves.some(c=>Math.hypot(c.x-x,c.z-z)<8)||height(x,z)<.7||[...nodes,...rareNodes].some(n=>Math.hypot(x-n.x,z-n.z)<1.8))return null;
  const hs=[height(x,z),...[-1.4,1.4].flatMap(a=>[-1.4,1.4].map(b=>height(x+a,z+b)))];
  const adjacent=builds.find(b=>b.kind==='foundation'&&Math.abs(b.x-x)+Math.abs(b.z-z)===tile);
  const y=adjacent?adjacent.y:Math.max(...hs)+.18;
@@ -105,8 +105,8 @@ export function wallAt(builds,x,z){for(const b of builds){if(!['wall','doorway',
 
 
 export function caveBlocked(x,z,unlocked=[]){for(const c of caves){const dx=x-c.x,dz=z-c.z;if(Math.abs(dx)<4.1&&Math.abs(dz)<5.1){if(Math.abs(dx)>2.8||dz< -3.8)return true;if(!unlocked.includes(c.id)&&dz<3.8&&dz>2.7)return true}}return false}
-export const wildlife=[{id:'a0',x:17,z:32},{id:'a1',x:-20,z:40},{id:'a2',x:36,z:-6},{id:'a3',x:-37,z:-4}];
-export function recipeReady(r,p,stock,builds){return !(r.flag&&p[r.flag]||r.tier&&p.tier!==r.tier-1||r.requires&&!p[r.requires]||r.station&&!builds.some(b=>b.kind===r.station&&Math.hypot(b.x-p.x,b.z-p.z)<6))&&canAfford(stock,r.cost)}
+export const wildlife=Array.from({length:12},(_,i)=>{const a=i*2.39996,r=22+(i%4)*12;return{id:'a'+i,x:Math.cos(a)*r,z:Math.sin(a)*r}});
+export function recipeReady(r,p,stock,builds){return !(r.flag&&p[r.flag]||r.tier&&p.tier!==r.tier-1||r.requires&&!p[r.requires]||r.station&&!recipeStation(r,p,builds))&&canAfford(stock,r.cost)}
 
 export const mainLimit=101;
 export function zoneAt(x,z){if(Math.hypot(x,z)<=mainLimit)return 'main';const q=expeditions.find(a=>Math.hypot(x-a.x,z-a.z)<=a.r-1);return q?.id||null}
@@ -130,3 +130,35 @@ export function challengeList(r){const c=r.challenge||{},b=r.builds||[],done=r.t
  {id:'skyCrystal',name:'Collect 40 sky crystals',value:c.skyCrystal||0,goal:40}
  ]}
 export function challengeDone(r,ids){return challengeList(r).filter(q=>ids.includes(q.id)).every(q=>q.value>=q.goal)}
+
+export const ageNames=['Wood','Stone','Metal','Gold','Diamond','Sky','Paradise'];
+export const ageTables=['woodTable','stoneTable','workbench','goldTable','diamondTable','skyTable','paradiseTable'];
+const kitNames=['Wood crafting table','Stone crafting table','Metal workbench','Gold crafting table','Diamond crafting table','Sky crafting table','Paradise crafting table'];
+const kitCosts=[{wood:8},{wood:12,stone:16},{planks:8,metal:12,brick:4},{gold:12,metal:8,crystal:4},{diamond:12,gold:8,planks:8},{skyCrystal:12,diamond:8,gold:6},{skyCrystal:20,diamond:20,gold:20}];
+for(let i=0;i<ageTables.length;i++){const key=ageTables[i];pieces[key]={name:kitNames[i],category:'Stations',icon:'table',cost:{[key+'Kit']:1},desc:'Place the crafted kit on a foundation to unlock age-specific recipes.'};recipes[key+'Kit']={name:kitNames[i]+' kit',category:'Stations',icon:'table',cost:kitCosts[i],output:{[key+'Kit']:1},station:i?ageTables[i-1]:null,desc:'Craft the kit, then use B and the building menu to place the '+ageNames[i]+' Age station.'}}
+Object.assign(recipes,{
+ torch:{name:'Explorer torch',category:'Supplies',icon:'chest',cost:{wood:2,fiber:2},output:{torch:1},station:'woodTable',desc:'Reusable in-game light. Press T to turn it on or off.'},
+ clayBrick:{name:'Clay brick',category:'Materials',icon:'planks',cost:{clay:4,wood:1},output:{brick:3},station:'furnace',desc:'Refine clay into building materials.'},
+ metalIngot:{name:'Metal ingot',category:'Materials',icon:'planks',cost:{metal:3,wood:1},output:{ingot:2},station:'furnace',desc:'Refined metal for storage upgrades and expeditions.'},
+ grilledMeal:{name:'Grilled meal',category:'Supplies',icon:'chest',cost:{gameFood:2,herb:1},output:{meal:2},station:'grill',desc:'Cook food from cartoon wildlife encounters with herbs. Press F to eat.'},
+ herbWrap:{name:'Herbal wrap',category:'Supplies',icon:'rope',cost:{herb:3,cloth:1},output:{bandage:2},station:'stoneTable',desc:'In-game healing supplies. Press H to restore health.'},
+ chestUpgrade:{name:'Storage expansion kit',category:'Supplies',icon:'chest',cost:{planks:8,ingot:3},output:{chestUpgrade:1},station:'workbench',desc:'Use at your chest to double capacity.'},
+ boatKit:{name:'Expedition boat kit',category:'Expedition',icon:'floor',cost:{planks:16,canvas:4,ingot:6,rope:6},flag:'boatKit',station:'goldTable',desc:'Upgrade transport for guided voyages across the ocean.'},
+ skyCharm:{name:'Cloud charm',category:'Supplies',icon:'chest',cost:{skyCrystal:6,diamond:2},output:{skyCharm:1},station:'skyTable',desc:'Reduces hunger drain on the floating island.'},
+ paradiseMeal:{name:'Paradise feast',category:'Supplies',icon:'chest',cost:{food:5,gameFood:3,herb:2},output:{ration:4},station:'paradiseTable',desc:'Advanced expedition food. Press F to eat.'}
+});
+Object.assign(pieces,{
+ furnace:{name:'Furnace',category:'Stations',icon:'chest',cost:{brick:6,stone:8,wood:3},desc:'Refines clay and metal.'},
+ grill:{name:'Cooking grill',category:'Stations',icon:'chest',cost:{stone:6,metal:3,wood:3},desc:'Cook wildlife food into meals.'},
+ torchPost:{name:'Torch post',category:'Furniture',icon:'chest',cost:{wood:2,fiber:2},desc:'Camp decoration.'},
+ largeChest:{name:'Large chest',category:'Furniture',icon:'chest',cost:{planks:10,ingot:4},desc:'Personal storage with 24 stacks.'},
+ rainCollector:{name:'Rain collector',category:'Survival',icon:'chest',cost:{planks:5,cloth:3,rope:2},desc:'Passively produces water.'},
+ flowerPlanter:{name:'Flower planter',category:'Furniture',icon:'floor',cost:{wood:3,clay:2,herb:2},desc:'Decorate your base with flowers.'},
+ boatDock:{name:'Voyage dock',category:'Furniture',icon:'floor',cost:{planks:10,rope:4,nails:2},desc:'Decorative dock for your base.'}
+});
+const stationMap={hammer:'woodTable',woodAxe:'woodTable',stoneAxe:'stoneTable',metalAxe:'workbench',planks:'woodTable',rope:'woodTable',stonePick:'stoneTable',metalPick:'workbench',tracker:'woodTable',cloth:'woodTable',brick:'stoneTable',bandage:'woodTable',repairKit:'stoneTable',goldAxe:'goldTable',goldPick:'goldTable',diamondAxe:'diamondTable',diamondPick:'diamondTable',nails:'workbench',canvas:'workbench',raftKit:'goldTable',compass:'goldTable',skyKey:'diamondTable',paradiseKey:'skyTable',trailMeal:'campfire',flask:'woodTable'};
+for(const [key,station] of Object.entries(stationMap))recipes[key].station=station;
+recipes.cavePass.desc='Craft at a metal workbench after the metal pickaxe. Complete the camp and collection challenges to enter the caves.';
+export function recipeStation(r,p,builds){return r?.station?builds.filter(b=>b.kind===r.station&&zoneAt(b.x,b.z)===(p.zone||zoneAt(p.x,p.z))&&Math.hypot(b.x-p.x,b.z-p.z)<6).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0]:null}
+export function ageOf(p){if(p.zone==='paradise')return 6;if(p.zone==='sky')return 5;if(p.zone==='ocean')return 4;if(p.goldPick||p.tier>=4)return 3;if(p.metalPick||p.tier>=3)return 2;if(p.stonePick||p.tier>=2)return 1;return 0}
+export function harvestSpec(n,p){const type=n.type;if(type==='metal'&&!p.stonePick)return {error:'Craft a stone pickaxe first'};if(type==='gold'&&!p.metalPick)return {error:'Craft a metal pickaxe first'};if(type==='diamond'&&!p.goldPick)return {error:'Craft a golden pickaxe first'};if(type==='skyCrystal'&&!p.diamondPick)return {error:'Craft a diamond pickaxe first'};const pick=p.diamondPick?5:p.goldPick?4:p.metalPick?3:p.stonePick?2:1,axe=Math.max(1,p.tier||1),mineral=['stone','metal','gold','diamond','skyCrystal','crystal','clay'].includes(type),base=({metal:3100,gold:3700,diamond:4400,skyCrystal:5200,crystal:3400})[type]||2000,tier=mineral?pick:type==='wood'?axe:1;return {duration:Math.round(Math.max(650,base/(1+.32*(tier-1)))),amount:type==='wood'?3+axe*3:['food','fiber','herb','clay'].includes(type)?3:2+pick*2}}
