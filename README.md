@@ -37,3 +37,5 @@ Sky and Paradise tools, challenge-gated age table kits, and optional synthesized
 The journal includes a live schematic island map and crew markers. Fishing has a separate interaction spot from ocean travel. Manual saves are rate-limited. The four quality presets are resolution/shadow settings, not a measured 60 FPS guarantee.
 
 0.11 Foundation: server-owned four-member parties, leader mode selection, readiness, synchronized launch, survival public quick join, stable rejoin credentials, host building permissions and owner-only demolition. Battle remains arcade free-for-all. Stamina is a lightweight sprint resource. No external account or social platform is required.
+
+Client Foundation: tabbed lobby, original illustrated mode briefings, private party invite link and 3D roster, first-session guided objectives, settings persistence, optional adaptive resolution, two camera views, improved avatar details and interpolation, stamina, recipe favorites, item tooltips, half-stack chest transfers, host building restrictions, owner demolition and battle countdown/results. Existing survival progression and arcade free-for-all remain.
