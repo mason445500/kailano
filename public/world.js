@@ -27,8 +27,26 @@ export const skinTones=[0xf2c49c,0xdba078,0xb97954,0x89573e,0x5e3c2e];
 export const hairColors=[0x33251e,0x79513b,0xd6ac64,0x20232a,0x9a4834];
 export function normalizeLook(v){const safe=(n,max)=>Number.isInteger(n)&&n>=0&&n<max?n:0;return {outfit:safe(v?.outfit,outfits.length),skin:safe(v?.skin,skinTones.length),hair:safe(v?.hair,hairColors.length),hat:safe(v?.hat,4),pack:safe(v?.pack,3)}}
 
-export const recipes={woodAxe:{name:'Wood axe',cost:{wood:5},tier:1},stoneAxe:{name:'Stone axe',cost:{wood:4,stone:6},tier:2},metalAxe:{name:'Metal axe',cost:{wood:5,stone:4,metal:8},tier:3}};
-export const pieces={foundation:{name:'Foundation',cost:{wood:5}},wall:{name:'Wall',cost:{wood:3}},doorway:{name:'Doorway',cost:{wood:4}},window:{name:'Window wall',cost:{wood:4}},roof:{name:'Roof',cost:{wood:4}}};
+export const recipes={
+ hammer:{name:'Building hammer',category:'Tools',icon:'hammer',cost:{wood:4,stone:2},flag:'hammer',desc:'Unlocks the construction wheel and lets you place building pieces.'},
+ woodAxe:{name:'Wood axe',category:'Tools',icon:'axe',cost:{wood:5},tier:1,desc:'Gather more wood per resource node.'},
+ stoneAxe:{name:'Stone axe',category:'Tools',icon:'axe',cost:{wood:4,stone:6},tier:2,desc:'Improves gathering and unlocks metal ore.'},
+ metalAxe:{name:'Metal axe',category:'Tools',icon:'axe',cost:{wood:5,stone:4,metal:8},tier:3,desc:'Maximum resource gathering yield.'},
+ planks:{name:'Wood planks',category:'Materials',icon:'planks',cost:{wood:2},output:{planks:4},desc:'Four refined planks for furniture and finishing.'},
+ rope:{name:'Rope',category:'Materials',icon:'rope',cost:{fiber:3},output:{rope:2},desc:'Two lengths of rope from island plant fiber.'}
+};
+export const pieces={
+ foundation:{name:'Foundation',category:'Structure',icon:'floor',cost:{wood:5}},
+ wall:{name:'Wall',category:'Structure',icon:'wall',cost:{wood:3}},
+ doorway:{name:'Doorway',category:'Structure',icon:'door',cost:{wood:4}},
+ window:{name:'Window wall',category:'Structure',icon:'window',cost:{wood:4}},
+ roof:{name:'Flat roof',category:'Structure',icon:'roof',cost:{wood:4}},
+ bed:{name:'Bed',category:'Furniture',icon:'bed',cost:{planks:4,rope:2}},
+ table:{name:'Table',category:'Furniture',icon:'table',cost:{planks:5}},
+ bench:{name:'Bench',category:'Furniture',icon:'bench',cost:{planks:3,rope:1}},
+ chest:{name:'Storage chest',category:'Furniture',icon:'chest',cost:{planks:6,metal:1}}
+};
+export const furnishings=['bed','table','bench','chest'];
 export const tile=3;
 export function canAfford(stock,cost){return Object.entries(cost).every(([k,n])=>(stock[k]||0)>=n)}
 export function spend(stock,cost){for(const [k,n] of Object.entries(cost))stock[k]-=n}
@@ -44,9 +62,10 @@ export function placement(builds,kind,x,z,side){
  return {kind,x,z,y,side:0};
  }
  if(!base)return null;
+ if(furnishings.includes(kind)){if(builds.some(b=>furnishings.includes(b.kind)&&b.x===x&&b.z===z))return null;return{kind,x,z,y:base.y,side}}
  if(kind==='roof'){if(builds.some(b=>b.kind==='roof'&&b.x===x&&b.z===z))return null;return{kind,x,z,y:base.y,side:0}}
  const dx=[0,1,0,-1][side],dz=[1,0,-1,0][side];
- if(builds.some(b=>!['foundation','roof'].includes(b.kind)&&((b.x===x&&b.z===z&&b.side===side)||(b.x===x+dx*tile&&b.z===z+dz*tile&&b.side===(side+2)%4))))return null;
+ if(builds.some(b=>!['foundation','roof',...furnishings].includes(b.kind)&&((b.x===x&&b.z===z&&b.side===side)||(b.x===x+dx*tile&&b.z===z+dz*tile&&b.side===(side+2)%4))))return null;
  return{kind,x,z,y:base.y,side};
 }
 export function floorAt(builds,x,z){let y=height(x,z);for(const b of builds)if(b.kind==='foundation'&&Math.abs(x-b.x)<1.55&&Math.abs(z-b.z)<1.55)y=Math.max(y,b.y);return y}
