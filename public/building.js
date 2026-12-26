@@ -11,7 +11,7 @@ export function makePiece(b,ghost=false){
  else{g.rotation.y=b.side*Math.PI/2;let z=1.5;for(let x of [-1.4,1.4])add(x,1.25,z,.2,2.5,.23,trim);
  for(let i=0;i<6;i++){let y=.2+i*.4;if(b.kind==='doorway'&&i<5){add(-1.09,y,z,.62,.38,.19,wood);add(1.09,y,z,.62,.38,.19,wood)}else if(b.kind==='window'&&i>=2&&i<=4){add(-1.05,y,z,.7,.38,.19,wood);add(1.05,y,z,.7,.38,.19,wood)}else add(0,y,z,2.67,.38,.19,i%2?wood:b.kind==='reinforcedWall'?0x9da6a0:0xba9061)}
  add(0,2.5,z,3,.16,.24,trim)}
- g.userData.parts=list;return g;
+ if(!ghost){const batches=new Map();for(const m of list){m.updateMatrix();if(!batches.has(m.material))batches.set(m.material,[]);batches.get(m.material).push(m.matrix.clone());g.remove(m)}for(const [mat,transforms] of batches){const m=new T.InstancedMesh(box,mat,transforms.length);transforms.forEach((v,i)=>m.setMatrixAt(i,v));m.receiveShadow=true;m.computeBoundingSphere();g.add(m)}g.userData.parts=[]}else g.userData.parts=list;return g;
 }
 export function ghostColor(g,valid){for(const m of g.userData.parts)m.material.color.setHex(valid?0x79e4a0:0xef7766)}
 export function disposeGhost(g){for(const m of g.userData.parts)m.material.dispose()}
