@@ -45,3 +45,5 @@ Client Foundation: tabbed lobby, original illustrated mode briefings, private pa
 0.12 Guardians: seven age-linked fantasy rune trials with unique guardian designs, three phases, crew scaling, replayable rewards and saved wins. New worlds require guardian seals to progress; older worlds keep their existing progression gates. Inventory slots persist with saved worlds, and the aggregate crafting system automatically reconciles material totals. Guardian trophies are collectible crafting rewards.
 
 Guardians use original low-poly models, animated rune sanctuaries and optional synthesized themes. Rune trials are non-graphic cooperative challenges with different rules and three phases. Keyboard 1–3 selects the rune during a trial; E awakens or collects rewards. No commercial art or music is copied. The slot interface is Minecraft-inspired but uses original symbols and styling.
+
+Three optional minibosses provide side trials and collectible tokens. Storage slot layouts are sent only near the station to keep snapshots smaller. Regression tests cover actual socket inventory split/merge, stale request rejection and private state isolation.
