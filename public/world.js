@@ -1,4 +1,5 @@
 
+import {bossRegionGate} from './guardians.js';
 export const radius=100;
 function rawHeight(x,z){
  const a=Math.atan2(z,x), r=Math.hypot(x,z), edge=99+5*Math.sin(a*3)+4*Math.cos(a*5)+2*Math.sin(a*8);
@@ -169,7 +170,7 @@ Object.assign(recipes,{
  skyPick:{name:'Sky crystal pickaxe',category:'Tools',icon:'hammer',cost:{skyCrystal:12,diamond:8,wood:6},flag:'skyPick',requires:'diamondPick',station:'skyTable',desc:'Faster mineral harvesting. Automatically equips.'},
  paradisePick:{name:'Paradise pickaxe',category:'Tools',icon:'hammer',cost:{skyCrystal:18,diamond:16,gold:12},flag:'paradisePick',requires:'skyPick',station:'paradiseTable',desc:'Final mineral tool tier. Automatically equips.'}
 });
-export function recipeGate(key,r){const c=r.challenge||{},unlocked=r.unlocked||[];switch(key){case 'stoneTableKit':return c.wood>=30?'':'Gather 30 wood as a crew';case 'workbenchKit':return c.stone>=24?'':'Gather 24 stone as a crew';case 'goldTableKit':return r.caves?.includes('cave0')&&c.gold>=12?'':'Open Moonstone Grotto and collect 12 gold';case 'diamondTableKit':return unlocked.includes('ocean')&&c.diamond>=12?'':'Reach Diamond Atoll and gather 12 diamonds';case 'skyTableKit':return unlocked.includes('sky')&&c.skyCrystal>=12?'':'Reach Cloud Citadel and collect 12 sky crystals';case 'paradiseTableKit':return unlocked.includes('paradise')?'':'Complete cloud trials and reach Paradise';default:return ''}}
+export function recipeGate(key,r){const boss=({stoneTableKit:'forest',workbenchKit:'golem',goldTableKit:'titan'})[key];if(boss){const gate=bossRegionGate({guardiansRequired:r.guardiansRequired??r.guardians?.required,guardianWins:r.guardianWins??r.guardians?.wins},boss);if(gate)return gate}const c=r.challenge||{},unlocked=r.unlocked||[];switch(key){case 'stoneTableKit':return c.wood>=30?'':'Gather 30 wood as a crew';case 'workbenchKit':return c.stone>=24?'':'Gather 24 stone as a crew';case 'goldTableKit':return r.caves?.includes('cave0')&&c.gold>=12?'':'Open Moonstone Grotto and collect 12 gold';case 'diamondTableKit':return unlocked.includes('ocean')&&c.diamond>=12?'':'Reach Diamond Atoll and gather 12 diamonds';case 'skyTableKit':return unlocked.includes('sky')&&c.skyCrystal>=12?'':'Reach Cloud Citadel and collect 12 sky crystals';case 'paradiseTableKit':return unlocked.includes('paradise')?'':'Complete cloud trials and reach Paradise';default:return ''}}
 
 export const callsigns=['Explorer','Cove Scout','Jungle Ranger','Sky Voyager','Harbor Pilot','Trailblazer','Moon Keeper','Coral Seeker'];
 export const loreSites=[
@@ -185,3 +186,6 @@ export function weatherFor(day,cycle,night){const n=(day*13+Math.floor((night?18
 Object.assign(recipes,{explorerPack:{name:'Explorer backpack',category:'Supplies',icon:'chest',cost:{cloth:6,rope:4,planks:3},flag:'explorerPack',station:'stoneTable',desc:'Adds 18 inventory stacks to your personal backpack.'},fishingRod:{name:'Island fishing kit',category:'Tools',icon:'hammer',cost:{wood:4,rope:2},flag:'fishingRod',station:'woodTable',desc:'Collect in-game fish food at the harbor.'}});
 export const fishingSpot={x:4,z:74};
 pieces.sharedChest={name:'Crew supply chest',category:'Furniture',icon:'chest',cost:{planks:8,metal:2},desc:'Shared storage for everyone in your crew.'};furnishings.push('sharedChest');
+
+const relicRecipes=[['heartwood','Forest charm','woodTable',{heartwood:1,wood:4}],['golemCore','Golem lantern','stoneTable',{golemCore:1,stone:4}],['ancientGear','Titan keepsake','workbench',{ancientGear:1,metal:4}],['sunScale','Sun medallion','goldTable',{sunScale:1,gold:3}],['prismHeart','Prism pendant','diamondTable',{prismHeart:1,diamond:3}],['stormFeather','Storm crest','skyTable',{stormFeather:1,skyCrystal:3}],['paradiseStar','Paradise beacon','paradiseTable',{paradiseStar:1,skyCrystal:5}]];
+for(const [key,name,station,cost] of relicRecipes)recipes[key+'Relic']={name,category:'Supplies',icon:'chest',station,cost,output:{[key+'Relic']:1},desc:'A collectible trophy crafted from a guardian reward. Keep it in your inventory or display it in your personal collection chest.'};
