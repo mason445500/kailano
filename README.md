@@ -64,3 +64,6 @@ The quest journal preserves expanded chapters and scroll position as progress up
 
 0.15.1: TAB opens inventory, I opens crafting. Drag from the backpack or hotbar into the outside area to drop a stack; X drops one, Shift+X drops a stack. Region gates share their requirement checks between server and client. E unlocks ready gates directly.
 Runebows are craftable fantasy items with matching held models, icons, rune ammunition and synchronized magical projectiles in guardian encounters. No change to Battle mode.
+
+## Separate creative test build
+This branch is not a production release. Set KAILANO_TEST_BUILD=1 to enable the creative test-world button. F2 opens test tools; F4 toggles flight (Space/Ctrl altitude). Temporary test rooms cannot be saved. Island and guardian teleports, time controls, god mode, item grants, ingredient grants and optional progression bypass are limited to sandbox rooms. The regular main branch remains unchanged.
