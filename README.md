@@ -63,3 +63,4 @@ Wildlife regression coverage checks terrain-valid spawning, movement, flee state
 The quest journal preserves expanded chapters and scroll position as progress updates. Item usage adds a brief held-item gesture. New automated tests cover initial quest progression, recipe station descriptions and the guardian surge warning/response.
 
 0.15.1: TAB opens inventory, I opens crafting. Drag from the backpack or hotbar into the outside area to drop a stack; X drops one, Shift+X drops a stack. Region gates share their requirement checks between server and client. E unlocks ready gates directly.
+Runebows are craftable fantasy items with matching held models, icons, rune ammunition and synchronized magical projectiles in guardian encounters. No change to Battle mode.

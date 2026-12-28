@@ -217,3 +217,9 @@ export function caveRequirements(r,p,id){
  else{add('Iron pickaxe',p.metalPick);add('Cave explorer kit',p.cavePass);add('Metal collected '+Math.min(c.metal||0,24)+'/24',c.metal>=24);add('Working camp (six pieces, bed, purifier, workbench)',challengeDone(r,['camp']))}
  if(id==='cave1'){add('Moonstone Grotto open',(r.caves||[]).includes('cave0'));add('Cave gold '+Math.min(c.gold||0,12)+'/12',c.gold>=12)}return rows
 }
+
+Object.assign(recipes,{
+ runeBow:{name:'Runebow',category:'Equipment',icon:'sword',station:'woodTable',cost:{wood:8,crystal:1},output:{runeBow:1},desc:'Magical arcade bow for guardian sanctuaries. Select it and left-click to release a glowing rune arrow.'},
+ crystalBow:{name:'Crystal runebow',category:'Equipment',icon:'sword',station:'diamondTable',cost:{diamond:6,crystal:4},output:{crystalBow:1},desc:'Rare magical bow for guardian trials. Uses rune arrows.'},
+ runeArrows:{name:'Rune arrows',category:'Equipment',icon:'chest',station:'woodTable',cost:{stone:3},output:{runeArrow:8},desc:'Glowing fantasy projectiles used by runebows during guardian trials.'}
+});
