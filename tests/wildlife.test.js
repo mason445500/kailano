@@ -1,0 +1,6 @@
+
+import test from 'node:test';import assert from 'node:assert/strict';import {populateWildlife,tickWildlife,habitatClear} from '../public/wildlife-ai.js';
+const world=()=>({players:new Map(),animals:[],caves:[],builds:[],used:new Map()});
+test('wildlife populates seven species in valid terrain and avoids known obstacles during movement',()=>{const r=world();populateWildlife(r);assert.equal(r.animals.length,30);assert.equal(new Set(r.animals.map(a=>a.species)).size,7);assert.ok(r.animals.every(a=>habitatClear(r,a.x,a.z)));const q=r.animals[0];r.players.set('p',{zone:'main',x:q.x-1,z:q.z});for(let i=0;i<100;i++){tickWildlife(r,1000+i*500);assert.ok(r.animals.every(a=>habitatClear(r,a.x,a.z)))}});
+test('nearby wildlife flees and unavailable wildlife stays inactive',()=>{const r=world();populateWildlife(r);const q=r.animals[0],old={...q};r.players.set('p',{zone:'main',x:q.x-1,z:q.z});tickWildlife(r,1000);assert.equal(q.behavior,'flee');assert.ok(Math.hypot(q.x-old.x,q.z-old.z)>0);r.used.set(q.id,100000);const x=q.x,z=q.z;tickWildlife(r,1500);assert.equal(q.x,x);assert.equal(q.z,z)});
+test('older saves migrate into a full wildlife population',()=>{const r=world();r.animals=[{id:'a0',x:0,z:0}];populateWildlife(r);assert.equal(r.animals.length,30);assert.ok(r.animals.every(a=>Number.isFinite(a.heading)&&a.species&&habitatClear(r,a.x,a.z)))});

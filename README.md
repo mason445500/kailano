@@ -55,3 +55,5 @@ Three optional minibosses provide side trials and collectible tokens. Storage sl
 Explorer atlas: M opens/closes a filterable regional map. B remains building. Food/drink use the selected hotbar stack with left-click; X drops one. Map markers include available resources, structures, guardians, routes, fishing and crew. No opponent tracking in Battle.
 
 0.14 Living World: seven wildlife species, server-driven movement states, coastal water transparency and foam, moving foliage, bamboo and waterfall mist, cached atlas terrain, discovered map cells, zoom/pan, waypoints, locked-region silhouettes, and guardian rune-shift visual indicators. Full underwater exploration, new cave systems and deeper action combat remain future work.
+
+Wildlife regression coverage checks terrain-valid spawning, movement, flee state, temporary absence and migration of older worlds. Distant animals are culled visually beyond 75 units while the server pauses updates beyond 80 units from a player. Decorative vegetation is not a full collision mesh; collision uses known terrain, resource, ruin and structure geometry.
