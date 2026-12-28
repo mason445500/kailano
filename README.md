@@ -71,3 +71,5 @@ This branch is not a production release. Set KAILANO_TEST_BUILD=1 to enable the 
 Z is an alternate flight toggle. Opening all areas reveals the atlas and removes recipe progression gates in the test room only. Regression coverage verifies sandbox-only commands, inventory grants, flight, teleporting, and exclusion from persistent saves.
 
 Developer gallery at /showcase.html: a local, non-saving walkthrough of actual item, building, animal and guardian model factories. Includes sample inventory, drops/pickup, consumption, recipe previews, placement previews and real rune-rule trials. This is not a multiplayer server simulation; use Full creative game for real system integration testing.
+
+The gallery also displays the original cave and waterfall geometry, plus samples representing automatically equipped tool upgrades. Sample crafting does not change the real game.
