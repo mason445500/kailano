@@ -15,7 +15,7 @@ import {expansion} from './expedition.js';
 import {makeLife,ownerTag} from './life.js';
 import {makePiece,ghostColor,disposeGhost} from './building.js';
 import {coast} from './coast.js';
-import {decorate,ocean} from './scenery.js';
+import {decorate,ocean,vegetationTime} from './scenery.js';
 const $=id=>document.getElementById(id), socket=io();
 let active=false, state=null, code='', id='', self=null, mode='survival', near=null, yaw=0,pitch=.27, jump=0,vy=0,rot=0,send=0;
 const keys=new Set(), pos=new T.Vector3(spawn.x,height(spawn.x,spawn.z),spawn.z);
@@ -106,7 +106,7 @@ addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>key
 $('quality').onchange=e=>{const high=e.target.value==='high'||e.target.value==='ultra';settings.quality=e.target.value;applyResolution();persistSettings();renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=e.target.value!=='low';renderer.shadowMap.needsUpdate=true;terrain.material.needsUpdate=true;scene.traverse(o=>{if(o.isMesh&&o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])m.needsUpdate=true}})};
 
 const camGoal=new T.Vector3(),look=new T.Vector3(),probe=new T.Vector3();const clock=new T.Clock();let t=0,uiTick=0;const remoteTarget=new T.Vector3();
-let velocityX=0,velocityZ=0;function animate(){requestAnimationFrame(animate);const rawDt=clock.getDelta(),dt=Math.min(rawDt,.1);fpsFrames++;fpsTime+=rawDt;if(fpsTime>=1){$('performanceReadout').textContent=Math.round(fpsFrames/fpsTime)+' FPS · '+pingMs+' ms';adaptResolution(fpsFrames/fpsTime);fpsFrames=0;fpsTime=0}t+=dt;waterTime.value=t;for(const c of clouds)c.position.x+=dt*.3;
+let velocityX=0,velocityZ=0;function animate(){requestAnimationFrame(animate);const rawDt=clock.getDelta(),dt=Math.min(rawDt,.1);fpsFrames++;fpsTime+=rawDt;if(fpsTime>=1){$('performanceReadout').textContent=Math.round(fpsFrames/fpsTime)+' FPS · '+pingMs+' ms';adaptResolution(fpsFrames/fpsTime);fpsFrames=0;fpsTime=0}t+=dt;waterTime.value=t;vegetationTime.value=t;for(const c of clouds)c.position.x+=dt*.3;
 if(active){life.animate(dt,pos);
 let f=(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0),s=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0),moving=!!(f||s);if(craftOpen||inventoryOpen||wheelOpen||worldMap.isOpen()||!$('journal').hidden||self?.sleeping||self?.voyage||(mode==='battle'&&((state?.startAt||0)>Date.now()||state?.seconds===0))){f=s=0;moving=false}
 if(self?.ride){rideWas=true;velocityX=velocityZ=0;pos.x+=(self.x-pos.x)*Math.min(1,dt*14);pos.z+=(self.z-pos.z)*Math.min(1,dt*14);jump+=(self.y-jump)*Math.min(1,dt*14);rot=self.rot;moving=false}else{
