@@ -73,3 +73,5 @@ Z is an alternate flight toggle. Opening all areas reveals the atlas and removes
 Developer gallery at /showcase.html: a local, non-saving walkthrough of actual item, building, animal and guardian model factories. Includes sample inventory, drops/pickup, consumption, recipe previews, placement previews and real rune-rule trials. This is not a multiplayer server simulation; use Full creative game for real system integration testing.
 
 The gallery also displays the original cave and waterfall geometry, plus samples representing automatically equipped tool upgrades. Sample crafting does not change the real game.
+
+Gallery 2.0 first quality pass: explicit creative preview versus strict local crafting (actual costs, selected station, prerequisite checks; not a server deposit test), equipment stack limits in the gallery, movement collision, searchable exhibit directory, FPS/draw-call diagnostics, retained rewards, complete reset. Real multiplayer and persistence remain in the full creative test game. Production stack policy is unchanged pending save migration.
