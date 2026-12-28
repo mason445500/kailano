@@ -51,3 +51,5 @@ Three optional minibosses provide side trials and collectible tokens. Storage sl
 0.12.1 inventory polish: persistent DOM slots, pointer-based drag and drop with cursor stack preview, click/split/place-one, multi-stack quick transfer, double-click stack combining, hover-number hotbar swaps, scroll selection, and backpack sorting that preserves the hotbar. Inventory requests acknowledge authoritative slot state. Tools remain automatically equipped rather than draggable equipment items.
 
 0.13 item gameplay: seven fantasy swords, starter sword, portable building kits, slot-validated consumption and drops, shared pickup, arcade guardian encounters with optional rune puzzles, and fishing on Diamond Atoll. The original hammer construction and Battle remain available.
+
+Explorer atlas: M opens/closes a filterable regional map. B remains building. Food/drink use the selected hotbar stack with left-click; X drops one. Map markers include available resources, structures, guardians, routes, fishing and crew. No opponent tracking in Battle.
