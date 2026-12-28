@@ -53,3 +53,5 @@ Three optional minibosses provide side trials and collectible tokens. Storage sl
 0.13 item gameplay: seven fantasy swords, starter sword, portable building kits, slot-validated consumption and drops, shared pickup, arcade guardian encounters with optional rune puzzles, and fishing on Diamond Atoll. The original hammer construction and Battle remain available.
 
 Explorer atlas: M opens/closes a filterable regional map. B remains building. Food/drink use the selected hotbar stack with left-click; X drops one. Map markers include available resources, structures, guardians, routes, fishing and crew. No opponent tracking in Battle.
+
+0.14 Living World: seven wildlife species, server-driven movement states, coastal water transparency and foam, moving foliage, bamboo and waterfall mist, cached atlas terrain, discovered map cells, zoom/pan, waypoints, locked-region silhouettes, and guardian rune-shift visual indicators. Full underwater exploration, new cave systems and deeper action combat remain future work.
