@@ -1,4 +1,5 @@
 
+import {swords} from './items.js';
 import {bossRegionGate} from './guardians.js';
 export const radius=100;
 function rawHeight(x,z){
@@ -189,3 +190,10 @@ pieces.sharedChest={name:'Crew supply chest',category:'Furniture',icon:'chest',c
 
 const relicRecipes=[['heartwood','Forest charm','woodTable',{heartwood:1,wood:4}],['golemCore','Golem lantern','stoneTable',{golemCore:1,stone:4}],['ancientGear','Titan keepsake','workbench',{ancientGear:1,metal:4}],['sunScale','Sun medallion','goldTable',{sunScale:1,gold:3}],['prismHeart','Prism pendant','diamondTable',{prismHeart:1,diamond:3}],['stormFeather','Storm crest','skyTable',{stormFeather:1,skyCrystal:3}],['paradiseStar','Paradise beacon','paradiseTable',{paradiseStar:1,skyCrystal:5}]];
 for(const [key,name,station,cost] of relicRecipes)recipes[key+'Relic']={name,category:'Supplies',icon:'chest',station,cost,output:{[key+'Relic']:1},desc:'A collectible trophy crafted from a guardian reward. Keep it in your inventory or display it in your personal collection chest.'};
+
+const swordCosts=[{wood:4},{wood:3,stone:5},{wood:3,ingot:5},{wood:3,gold:8},{wood:3,diamond:8},{wood:3,skyCrystal:8},{diamond:10,skyCrystal:10,gold:8}];
+for(let i=0;i<swords.length;i++)recipes[swords[i]]={name:ageNames[i]+' sword',category:'Equipment',icon:'sword',station:ageTables[i],cost:swordCosts[i],output:{[swords[i]]:1},desc:'Fantasy guardian equipment. Move it into a hotbar slot and select it for arcade encounters.'};
+export const placeableItems={};
+for(const [kind,p] of Object.entries(pieces)){const existing=ageTables.includes(kind),key=existing?kind+'Kit':'place_'+kind;placeableItems[key]=kind;if(!existing)recipes[key]={name:p.name+' kit',category:'Building',icon:p.icon,cost:{...p.cost},station:'woodTable',output:{[key]:1},desc:'Craft a portable building kit. Select it in the hotbar and press U to preview placement; E places it. Existing hammer construction is also available.'}}
+recipes.cookedFish={name:'Cooked island fish',category:'Supplies',icon:'chest',cost:{fish:2,wood:1},station:'campfire',output:{cookedFish:2},desc:'Cook fish from Diamond Atoll at a campfire. Select in the hotbar and press U to eat.'};
+recipes.fishingRod.desc='Craft a fishing kit, then visit the marked fishing spot on Diamond Atoll. Catch fish and cook them at a campfire.';

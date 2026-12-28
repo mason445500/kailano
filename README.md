@@ -49,3 +49,5 @@ Guardians use original low-poly models, animated rune sanctuaries and optional s
 Three optional minibosses provide side trials and collectible tokens. Storage slot layouts are sent only near the station to keep snapshots smaller. Regression tests cover actual socket inventory split/merge, stale request rejection and private state isolation.
 
 0.12.1 inventory polish: persistent DOM slots, pointer-based drag and drop with cursor stack preview, click/split/place-one, multi-stack quick transfer, double-click stack combining, hover-number hotbar swaps, scroll selection, and backpack sorting that preserves the hotbar. Inventory requests acknowledge authoritative slot state. Tools remain automatically equipped rather than draggable equipment items.
+
+0.13 item gameplay: seven fantasy swords, starter sword, portable building kits, slot-validated consumption and drops, shared pickup, arcade guardian encounters with optional rune puzzles, and fishing on Diamond Atoll. The original hammer construction and Battle remain available.
