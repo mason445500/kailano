@@ -59,3 +59,5 @@ Explorer atlas: M opens/closes a filterable regional map. B remains building. Fo
 Wildlife regression coverage checks terrain-valid spawning, movement, flee state, temporary absence and migration of older worlds. Distant animals are culled visually beyond 75 units while the server pauses updates beyond 80 units from a player. Decorative vegetation is not a full collision mesh; collision uses known terrain, resource, ruin and structure geometry.
 
 0.15 Expedition: original item icons and matching 3D models, first/third-person equipment visibility, synchronized equipped items, distinct dropped models, wolf/survival damage feedback, detailed seven-age quest journal with tracked waypoints and HUD objective. Guardian energy surges telegraph a magical timed rune response and retain the original progression and reward rules. Existing inventory/placement/consumption mechanics remain.
+
+The quest journal preserves expanded chapters and scroll position as progress updates. Item usage adds a brief held-item gesture. New automated tests cover initial quest progression, recipe station descriptions and the guardian surge warning/response.
