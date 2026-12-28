@@ -20,3 +20,18 @@ export function moveSlots(from,to,a,b,amount,expectedFrom,expectedTo,{allowSwap=
  to[b]={key:src.key,count:(dst?.count||0)+n};from[a]=src.count===n?null:{key:src.key,count:src.count-n};return true
 }
 export function sortSlots(slots){const sorted=Object.entries(totals(slots)).sort(([a],[b])=>a.localeCompare(b)),out=[];for(const [key,n] of sorted)for(let i=n;i>0;i-=LIMIT)out.push({key,count:Math.min(i,LIMIT)});return Array.from({length:slots.length},(_,i)=>out[i]||null)}
+
+/** Transfer an entire stack into matching stacks first, then empty slots. */
+export function quickMove(from,to,index,expected,indices,{emptyOnly=false}={}){
+ if(!Number.isInteger(index)||index<0||index>=from.length||!from[index]||!same(from[index],expected))return false;
+ const key=from[index].key,eligible=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<to.length&&!(from===to&&i===index));
+ const order=[...eligible.filter(i=>!emptyOnly&&to[i]?.key===key&&to[i].count<LIMIT),...eligible.filter(i=>!to[i])];let moved=0;
+ for(const i of order){const src=from[index];if(!src)break;const n=Math.min(src.count,LIMIT-(to[i]?.count||0));if(n>0&&moveSlots(from,to,index,i,n,src,to[i],{allowSwap:false}))moved+=n}
+ return moved>0
+}
+/** Gather matching stacks into one selected slot without changing the total. */
+export function collectStack(slots,index,expected){
+ if(!Number.isInteger(index)||index<0||index>=slots.length||!slots[index]||!same(slots[index],expected))return false;
+ let moved=0;for(let i=0;i<slots.length;i++){if(i===index||slots[i]?.key!==slots[index].key||slots[index].count>=LIMIT)continue;const n=Math.min(slots[i].count,LIMIT-slots[index].count);if(moveSlots(slots,slots,i,index,n,slots[i],slots[index],{allowSwap:false}))moved+=n}return moved>0
+}
+export function sortBackpack(slots){return [...slots.slice(0,9),...sortSlots(slots.slice(9))]}
