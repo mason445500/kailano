@@ -67,3 +67,5 @@ Runebows are craftable fantasy items with matching held models, icons, rune ammu
 
 ## Separate creative test build
 This branch is not a production release. Set KAILANO_TEST_BUILD=1 to enable the creative test-world button. F2 opens test tools; F4 toggles flight (Space/Ctrl altitude). Temporary test rooms cannot be saved. Island and guardian teleports, time controls, god mode, item grants, ingredient grants and optional progression bypass are limited to sandbox rooms. The regular main branch remains unchanged.
+
+Z is an alternate flight toggle. Opening all areas reveals the atlas and removes recipe progression gates in the test room only. Regression coverage verifies sandbox-only commands, inventory grants, flight, teleporting, and exclusion from persistent saves.
