@@ -1,4 +1,5 @@
 
+import {itemIcon} from './item-art.js';
 const $=id=>document.getElementById(id);
 export function setupSlotUI({pretty,itemDescription,itemGlyph,send,toolNames,pieces,selectHot,refresh}){
  let latest=null,held=null,busy=false,epoch=0,hover=null,press=null,skipClick=0,lastTap=null;
@@ -10,7 +11,7 @@ export function setupSlotUI({pretty,itemDescription,itemGlyph,send,toolNames,pie
  function describe(a){const item=get(a);detail.textContent=item?pretty(item.key)+' × '+item.count+' — '+itemDescription(item.key):'Empty slot';}
  function clearSelection(){held=null;press=null;cursor.hidden=true;paintSelection()}
  function paintSelection(){for(const grid of grids.values())for(const el of grid.children)el.classList.toggle('carrying',same(held,el.slotAddress));cursor.hidden=!held;if(held){cursor.replaceChildren(makeIcon(held.key),document.createTextNode(String(held.amount)))}$('heldStack').textContent=busy?'Moving items…':held?'Holding '+held.amount+' '+pretty(held.key)+' · click a slot or right-click to place one':'Drag or click to move · right-click split · shift-click transfer';}
- function makeIcon(key){const i=document.createElement('span');i.className='itemGlyph';i.textContent=itemGlyph(key);const tones={wood:'#9d6b37',stone:'#767f80',metal:'#839bad',gold:'#e6b93d',diamond:'#50c5d2',skyCrystal:'#b19be8',food:'#b75c38',water:'#3995ce',torch:'#e09b35',fiber:'#719e59',planks:'#b78d56',rope:'#b29a66',bandage:'#d76a65',cloth:'#d9d3b1'};i.style.setProperty('--item-tone',tones[key]||'#9eab87');return i}
+ function makeIcon(key){return itemIcon(key)}
  function request(event,data,after){if(busy)return;busy=true;const version=epoch;paintSelection();send(event,data,ok=>{if(version!==epoch)return;busy=false;after?.(ok);refresh();paintSelection()})}
  function move(from,to,amount,keep=false){if(busy||!from||same(from,to))return;const source=get(from),target=get(to);if(!source||source.key!==from.key||source.count!==from.count){clearSelection();return}const n=Math.min(amount,source.count);const moved=Math.min(n,64-(target?.key===source.key?target.count:0));request('slotMove',{from:from.container,to:to.container,a:from.index,b:to.index,amount:n,source,target},ok=>{if(!ok)return;if(keep&&(!target||target.key===source.key)){const remainder=get(from),left=from.amount-moved;held=remainder&&left>0?{...from,count:remainder.count,amount:Math.min(left,remainder.count)}:null}else held=null})}
  function quick(a){const source=get(a);if(!source)return;const dest=a.container==='bag'?(latest.storageId??'bag'):'bag';held=null;request('slotQuick',{from:a.container,to:dest,a:a.index,source})}

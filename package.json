@@ -1,11 +1,11 @@
 {
   "name": "kailano",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check public/game.js && node --check public/world.js && node --check public/scenery.js && node --check public/depth.js && node --check public/coast.js && node --check public/building.js && node --check public/life.js && node --check public/expedition.js && node --check public/inventory.js && node --check public/ambience.js && node --check save.js && node --check party.js && node --check public/lobby.js && node --check public/slots.js && node --check public/slot-ui.js && node --check guardian-server.js && node --check public/guardians.js && node --check public/guardian-visuals.js && node --check public/items.js && node --check public/map-ui.js && node --check public/wildlife-ai.js",
+    "check": "node --check server.js && node --check public/game.js && node --check public/world.js && node --check public/scenery.js && node --check public/depth.js && node --check public/coast.js && node --check public/building.js && node --check public/life.js && node --check public/expedition.js && node --check public/inventory.js && node --check public/ambience.js && node --check save.js && node --check party.js && node --check public/lobby.js && node --check public/slots.js && node --check public/slot-ui.js && node --check guardian-server.js && node --check public/guardians.js && node --check public/guardian-visuals.js && node --check public/items.js && node --check public/map-ui.js && node --check public/wildlife-ai.js && node --check public/item-art.js",
     "postinstall": "npm run check && node --test tests/*.test.js"
   },
   "engines": {
