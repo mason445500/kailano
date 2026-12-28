@@ -198,3 +198,22 @@ export const placeableItems={};
 for(const [kind,p] of Object.entries(pieces)){const existing=ageTables.includes(kind),key=existing?kind+'Kit':'place_'+kind;placeableItems[key]=kind;if(!existing)recipes[key]={name:p.name+' kit',category:'Building',icon:p.icon,cost:{...p.cost},station:'woodTable',output:{[key]:1},desc:'Craft a portable building kit. Select it in the hotbar and left-click to preview placement; E places it. Existing hammer construction is also available.'}}
 recipes.cookedFish={name:'Cooked island fish',category:'Supplies',icon:'chest',cost:{fish:2,wood:1},station:'campfire',output:{cookedFish:2},desc:'Cook fish from Diamond Atoll at a campfire. Select in the hotbar and left-click to eat.'};
 recipes.fishingRod.desc='Craft a fishing kit, then visit the marked fishing spot on Diamond Atoll. Catch fish and cook them at a campfire.';
+
+export function regionRequirements(r,p,dest){
+ if(dest==='main'||(r.unlocked||[]).includes(dest))return [];
+ const wins=r.guardianWins||r.guardians?.wins||{},required=r.guardiansRequired??r.guardians?.required;
+ const c=r.challenge||{},opened=r.caves||[],trials=r.trials||[],bag=p.inventory||r.inventory||{};
+ const rows=[];const add=(label,done)=>rows.push({label,done:!!done});
+ const boss={ocean:'serpent',sky:'colossus',paradise:'dragon'}[dest];if(required&&boss)add(({serpent:'Golden Serpent restored',colossus:'Crystal Colossus restored',dragon:'Storm Dragon restored'})[boss],wins[boss]);
+ if(dest==='ocean'){add('Both caves open',opened.length>=2);add('Cave gold '+Math.min(c.gold||0,30)+'/30',c.gold>=30);add('Voyage raft kit',p.raftKit);add('Island compass',p.compass);add('Rations '+Math.min(bag.ration||0,4)+'/4',bag.ration>=4);add('Flasks '+Math.min(bag.flask||0,4)+'/4',bag.flask>=4)}
+ if(dest==='sky'){add('Atoll shrines '+trials.filter(t=>t.startsWith('atoll')).length+'/3',trials.filter(t=>t.startsWith('atoll')).length>=3);add('Diamonds '+Math.min(c.diamond||0,40)+'/40',c.diamond>=40);add('Sky beacon',p.skyKey)}
+ if(dest==='paradise'){add('Cloud trials '+trials.filter(t=>t.startsWith('sky')).length+'/3',trials.filter(t=>t.startsWith('sky')).length>=3);add('Sky crystals '+Math.min(c.skyCrystal||0,40)+'/40',c.skyCrystal>=40);add('Paradise compass',p.paradiseKey)}return rows
+}
+export function caveRequirements(r,p,id){
+ if((r.caves||[]).includes(id))return [];
+ const c=r.challenge||{},bag=p.inventory||r.inventory||{},wins=r.guardianWins||r.guardians?.wins||{},required=r.guardiansRequired??r.guardians?.required,rows=[];const add=(label,done)=>rows.push({label,done:!!done});
+ add('Wood collected '+Math.min(c.wood||0,30)+'/30',c.wood>=30);add('Stone collected '+Math.min(c.stone||0,24)+'/24',c.stone>=24);
+ if(id==='cave0'&&required){add('Forest Guardian restored',wins.forest);add('Stone pickaxe',p.stonePick);add('Torch',bag.torch>=1)}
+ else{add('Iron pickaxe',p.metalPick);add('Cave explorer kit',p.cavePass);add('Metal collected '+Math.min(c.metal||0,24)+'/24',c.metal>=24);add('Working camp (six pieces, bed, purifier, workbench)',challengeDone(r,['camp']))}
+ if(id==='cave1'){add('Moonstone Grotto open',(r.caves||[]).includes('cave0'));add('Cave gold '+Math.min(c.gold||0,12)+'/12',c.gold>=12)}return rows
+}

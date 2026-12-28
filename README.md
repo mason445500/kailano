@@ -61,3 +61,5 @@ Wildlife regression coverage checks terrain-valid spawning, movement, flee state
 0.15 Expedition: original item icons and matching 3D models, first/third-person equipment visibility, synchronized equipped items, distinct dropped models, wolf/survival damage feedback, detailed seven-age quest journal with tracked waypoints and HUD objective. Guardian energy surges telegraph a magical timed rune response and retain the original progression and reward rules. Existing inventory/placement/consumption mechanics remain.
 
 The quest journal preserves expanded chapters and scroll position as progress updates. Item usage adds a brief held-item gesture. New automated tests cover initial quest progression, recipe station descriptions and the guardian surge warning/response.
+
+0.15.1: TAB opens inventory, I opens crafting. Drag from the backpack or hotbar into the outside area to drop a stack; X drops one, Shift+X drops a stack. Region gates share their requirement checks between server and client. E unlocks ready gates directly.
