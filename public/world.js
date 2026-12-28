@@ -107,7 +107,8 @@ export function wallAt(builds,x,z){for(const b of builds){if(!['wall','doorway',
 
 
 export function caveBlocked(x,z,unlocked=[]){for(const c of caves){const dx=x-c.x,dz=z-c.z;if(Math.abs(dx)<4.1&&Math.abs(dz)<5.1){if(Math.abs(dx)>2.8||dz< -3.8)return true;if(!unlocked.includes(c.id)&&dz<3.8&&dz>2.7)return true}}return false}
-export const wildlife=Array.from({length:12},(_,i)=>{const a=i*2.39996,r=22+(i%4)*12;return{id:'a'+i,x:Math.cos(a)*r,z:Math.sin(a)*r}});
+export const wildlifeSpecies={deer:{speed:2.2,flight:4.4,scale:1,food:true},rabbit:{speed:2.5,flight:4.8,scale:.58,food:true},chicken:{speed:1.4,flight:2.9,scale:.62,food:true},turtle:{speed:.65,flight:1.1,scale:.7,food:false},frog:{speed:1.2,flight:2.4,scale:.38,food:false},bird:{speed:3,flight:5,scale:.48,food:false},butterfly:{speed:1.5,flight:2.2,scale:.22,food:false}};
+export const wildlife=Array.from({length:30},(_,i)=>{const species=['deer','rabbit','chicken','deer','rabbit','chicken','turtle','frog','bird','butterfly'][i%10],coast=['turtle','frog'].includes(species);const a=Math.floor(i/3)*2.39996+(i%3)*.15,r=coast?74:22+(Math.floor(i/3)%4)*12;return{id:'a'+i,species,x:Math.cos(a)*r,z:Math.sin(a)*r}});
 export function recipeReady(r,p,stock,builds){return !(r.flag&&p[r.flag]||r.tier&&p.tier!==r.tier-1||r.requires&&!p[r.requires]||r.station&&!recipeStation(r,p,builds))&&canAfford(stock,r.cost)}
 
 export const mainLimit=101;
